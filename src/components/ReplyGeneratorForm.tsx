@@ -28,6 +28,10 @@ import {
   getScenarioLabel,
 } from "@/components/reply-generator/constants";
 import {
+  GEMINI_SKILL_URL,
+  GeminiSkillBanner,
+} from "@/components/reply-generator/GeminiSkillBanner";
+import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
 } from "@/components/reply-generator/TurnstileWidget";
@@ -627,6 +631,9 @@ export function ReplyGeneratorForm() {
         onSignIn={() => void handleSignIn()}
         onSignOut={() => void handleSignOut()}
       />
+      {(remainingToday === 0 || state?.quotaExceeded) && (
+        <GeminiSkillBanner limit={DAILY_LIMIT} className="mb-4" />
+      )}
       <Card className="overflow-hidden border-primary/15 shadow-2xl shadow-primary/10 bg-card/95 backdrop-blur-sm rounded-3xl">
         <CardHeader className="relative p-5 sm:p-6 bg-gradient-to-br from-primary/8 via-secondary/40 to-accent/8 border-b border-dashed border-border/60">
           {/* 對話草稿區 + 步驟 pill — 左側「回」徽章 + 副標、右側 step pill / HistoryPanel 入口 */}
@@ -861,12 +868,25 @@ export function ReplyGeneratorForm() {
                     🔐 請先用 Google 帳號登入，才能產生回覆建議
                   </p>
                 )}
-                <p className="text-center text-xs sm:text-sm text-muted-foreground">
-                  使用規則：每人每天 {DAILY_LIMIT} 次（產生回覆與 4 個調整按鈕各算 1 次，台北時間午夜重置）
-                  {authUser && remainingToday !== null && (
-                    <span className="ml-1 font-semibold text-foreground">・今日剩餘 {remainingToday} 次</span>
-                  )}
-                </p>
+                <div className="space-y-1 text-center text-xs sm:text-sm text-muted-foreground">
+                  <p>
+                    使用規則：每人每天 {DAILY_LIMIT} 次（產生回覆與 4 個調整按鈕各算 1 次，台北時間午夜重置）
+                    {authUser && remainingToday !== null && (
+                      <span className="ml-1 font-semibold text-foreground">・今日剩餘 {remainingToday} 次</span>
+                    )}
+                  </p>
+                  <p>
+                    ✨ 每日 {DAILY_LIMIT} 次用完還想繼續寫？
+                    <a
+                      href={GEMINI_SKILL_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-1 font-semibold text-primary underline decoration-dotted underline-offset-4 hover:text-primary/80"
+                    >
+                      下載 Gemini 技能（SKILL.md）改用自己免費額度 ↗
+                    </a>
+                  </p>
+                </div>
                 <CardFooter className="flex flex-col sm:flex-row justify-center items-center gap-3 p-0 pt-2">
                   {!authLoading && !authUser ? (
                     <GoogleSignInButton
@@ -898,11 +918,14 @@ export function ReplyGeneratorForm() {
       {isPending && !generatedReply && <LoadingCard />}
 
       {state?.error && !state.fieldErrors && !isPending && (
-        <Alert variant="destructive" className="mt-6">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>{state.quotaExceeded ? "今天的次數已用完" : "錯誤"}</AlertTitle>
-          <AlertDescription>{state.error}</AlertDescription>
-        </Alert>
+        <div className="mt-6 space-y-3">
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>{state.quotaExceeded ? "今天的次數已用完" : "錯誤"}</AlertTitle>
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+          {state.quotaExceeded && <GeminiSkillBanner limit={DAILY_LIMIT} />}
+        </div>
       )}
 
       {generatedReply && (
