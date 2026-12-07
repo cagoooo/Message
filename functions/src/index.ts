@@ -421,7 +421,8 @@ function requireGoogleUser(auth: CallableRequest["auth"]): string {
 
 let cachedAi: GoogleGenAI | null = null;
 function getAi() {
-  if (!cachedAi) cachedAi = new GoogleGenAI({ apiKey: GEMINI_API_KEY.value() });
+  // The Flash thinkingBudget setting requires the v1beta generateContent endpoint.
+  if (!cachedAi) cachedAi = new GoogleGenAI({ apiKey: GEMINI_API_KEY.value(), apiVersion: "v1beta" });
   return cachedAi;
 }
 
