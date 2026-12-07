@@ -15,7 +15,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import sharp from "sharp";
-import toIco from "to-ico";
+import toIco from "png-to-ico";
 
 import { existsSync } from "node:fs";
 const __dirname = dirname(fileURLToPath(import.meta.url));

@@ -9,8 +9,8 @@ import {
   Timestamp,
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
-import { genkit, z } from "genkit";
-import { googleAI } from "@genkit-ai/googleai";
+import { z } from "zod";
+import { GoogleGenAI, type Part } from "@google/genai";
 import { notifyLine } from "./line-notify";
 import { notifyAiUsage, clientIp } from "./notify-google-chat";
 
@@ -356,14 +356,20 @@ function isRetryableError(err: unknown): boolean {
 }
 
 async function generateWithRetry(
-  ai: ReturnType<typeof genkit>,
+  ai: GoogleGenAI,
   prompt: string | PromptPart[],
   maxRetries = 2,
 ): Promise<string> {
   let lastErr: unknown = null;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const { text } = await ai.generate({ prompt, config: generationConfig() });
+      const contents: string | Part[] = typeof prompt === "string" ? prompt : prompt.map((part): Part => {
+        if ("text" in part) return { text: part.text };
+        const match = /^data:(image\/(?:jpeg|png|webp));base64,(.*)$/is.exec(part.media.url);
+        if (!match) throw new Error("圖片格式不正確");
+        return { inlineData: { mimeType: match[1].toLowerCase(), data: match[2] } };
+      });
+      const { text } = await ai.models.generateContent({ model: geminiModel().replace(/^googleai\//, ""), contents, config: generationConfig() });
       if (!text) throw new Error("AI 回覆為空");
       return text;
     } catch (err) {
@@ -413,14 +419,9 @@ function requireGoogleUser(auth: CallableRequest["auth"]): string {
   return auth.uid;
 }
 
-let cachedAi: ReturnType<typeof genkit> | null = null;
+let cachedAi: GoogleGenAI | null = null;
 function getAi() {
-  if (!cachedAi) {
-    cachedAi = genkit({
-      plugins: [googleAI({ apiKey: GEMINI_API_KEY.value() })],
-      model: geminiModel(),
-    });
-  }
+  if (!cachedAi) cachedAi = new GoogleGenAI({ apiKey: GEMINI_API_KEY.value() });
   return cachedAi;
 }
 
@@ -478,7 +479,7 @@ export const generateParentReply = onCall<Input, Promise<Output>>(
 
       const parsed = InputSchema.safeParse(request.data);
       if (!parsed.success) {
-        const errMsg = parsed.error.errors.map((e) => e.message).join("; ");
+        const errMsg = parsed.error.issues.map((e) => e.message).join("; ");
         fireNotify({ kind: "validation_error", errorMessage: errMsg });
         throw new HttpsError("invalid-argument", errMsg);
       }

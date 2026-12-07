@@ -83,11 +83,11 @@ import {
 
 const formSchema = z.object({
   scenario: z
-    .string({ required_error: "請選擇一個情境。" })
+    .string({ error: "請選擇一個情境。" })
     .min(1, "必須填寫情境。"),
   // 訊息長度的條件式驗證（有圖片可不填、無圖片至少 5 字）改在 handleSubmit 自訂處理，
   // schema 本身不擋空字串。
-  parentMessage: z.string().default(""),
+  parentMessage: z.string(),
   // 進階情境（皆 optional）
   schoolName: z.string().max(100).optional(),
   teacherName: z.string().max(50).optional(),
