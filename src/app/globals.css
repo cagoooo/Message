@@ -10,33 +10,33 @@ body {
   :root {
     /* Direction A · 活潑友善（柔和圓潤）配色語言 — 深化版（2026-11-26）
        主色 #5a3fc2 (更深紫羅蘭) + 強調 #e8541c (深珊瑚橘) + 中性薰衣背景 */
-    --background: 258 32% 90%;         /* 稍深薰衣背景，讓白卡片真的「浮」起來 */
-    --foreground: 258 55% 10%;         /* 深紫黑文字，接近純黑，對比最大 */
+    --background: 40 33% 95%;          /* 暖米色紙張底，不再用紫色漸層 */
+    --foreground: 200 30% 12%;         /* 墨藍黑文字 */
 
-    --card: 0 0% 100%;                 /* 純白卡片 */
-    --card-foreground: 258 55% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 200 30% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 258 55% 10%;
+    --popover-foreground: 200 30% 12%;
 
-    --primary: 257 68% 48%;            /* 更深的紫羅蘭主色，字放在白底才看得清 */
+    --primary: 175 80% 24%;            /* 沉穩深青綠（主色） */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 258 55% 90%;          /* 粉嫩薰衣 secondary，加深好辨識 */
-    --secondary-foreground: 258 60% 22%;
+    --secondary: 170 28% 92%;          /* 淡青灰 */
+    --secondary-foreground: 175 60% 16%;
 
-    --muted: 258 35% 88%;              /* 中薰衣灰 */
-    --muted-foreground: 258 45% 24%;   /* 大幅加深的輔助文字色，說明不再糊掉 */
+    --muted: 40 20% 91%;
+    --muted-foreground: 200 15% 32%;   /* 輔助文字，對比 > 7:1 */
 
-    --accent: 17 85% 48%;              /* 深珊瑚橘強調色，和薰衣對比更強 */
+    --accent: 24 90% 40%;              /* 琥珀橘：只用在重點與行動按鈕 */
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 80% 48%;
+    --destructive: 0 75% 42%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 258 35% 78%;             /* 清楚可見的邊框 */
-    --input: 0 0% 100%;                /* 輸入框改純白，貼上訊息更清楚 */
-    --ring: 257 68% 48%;               /* 主色聚焦環 */
+    --border: 40 14% 82%;
+    --input: 0 0% 100%;
+    --ring: 175 80% 24%;
 
     --chart-1: 257 60% 57%;            /* 主色 */
     --chart-2: 17 100% 65%;            /* 橘 */
@@ -122,18 +122,11 @@ body {
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1,"calt" 1;
-    /* Direction A 多層光暈背景 — 在淡薰衣底上加紫橘極光感 */
-    background-image:
-      radial-gradient(ellipse 80% 60% at 12% 0%, hsl(var(--primary) / 0.18), transparent 60%),
-      radial-gradient(ellipse 70% 60% at 100% 8%, hsl(var(--accent) / 0.16), transparent 60%),
-      radial-gradient(ellipse 90% 70% at 50% 100%, hsl(var(--primary) / 0.12), transparent 60%);
-    background-attachment: fixed;
+    background-image: radial-gradient(hsl(200 20% 40% / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
   .dark body {
-    background-image:
-      radial-gradient(ellipse 80% 60% at 12% 0%, hsl(var(--primary) / 0.30), transparent 60%),
-      radial-gradient(ellipse 70% 60% at 100% 8%, hsl(var(--accent) / 0.22), transparent 60%),
-      radial-gradient(ellipse 90% 70% at 50% 100%, hsl(var(--primary) / 0.20), transparent 60%);
+    background-image: radial-gradient(hsl(0 0% 100% / 0.05) 1px, transparent 1px);
   }
 }
 
@@ -155,6 +148,27 @@ body {
    Direction A · 對話式介面元件樣式（從原型 app.jsx 整理）
    ============================================================ */
 @layer components {
+  /* === 新版版面 === */
+  .app-shell { width: 100%; max-width: min(1480px, 94vw); margin-inline: auto; }
+  .panel {
+    background: hsl(var(--card)); border: 1px solid hsl(var(--border));
+    border-radius: 16px; box-shadow: 0 1px 2px hsl(200 30% 12% / 0.05), 0 10px 24px -14px hsl(200 30% 12% / 0.18);
+  }
+  .field-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 1.05rem; font-weight: 700; color: hsl(var(--foreground));
+  }
+  .field-num {
+    display: inline-grid; place-items: center; width: 22px; height: 22px;
+    border-radius: 6px; background: hsl(var(--secondary)); color: hsl(var(--primary));
+    font-size: 12px; font-weight: 800; border: 1px solid hsl(var(--primary) / 0.25);
+  }
+  .empty-pane {
+    border: 2px dashed hsl(var(--border)); border-radius: 16px;
+    padding: 28px 24px; text-align: center; background: hsl(var(--card) / 0.55);
+  }
+  .empty-pane ol { max-width: 22rem; margin-inline: auto; }
+
   /* Stage h4：「家長訊息」之類的小標題，前面帶 dash 線條 */
   .da-stage-label {
     @apply flex items-center gap-2 text-[15px] font-bold text-foreground/85 my-0;
@@ -183,13 +197,13 @@ body {
     grid-template-columns: auto 1fr;
     gap: 24px; align-items: center;
     margin-top: 16px; padding: 16px;
-    background: linear-gradient(180deg, hsl(var(--muted) / 0.4), transparent);
-    border: 1px dashed hsl(var(--border));
-    border-radius: 18px;
+    background: hsl(var(--muted) / 0.45);
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
   }
   @media (max-width: 760px) { .da-toolbar { grid-template-columns: 1fr; gap: 14px; } }
   .da-toolbar h5 {
-    font-size: 11px; color: hsl(var(--muted-foreground)); font-weight: 600;
+    font-size: 13px; color: hsl(var(--muted-foreground)); font-weight: 700;
     margin: 0 0 8px; letter-spacing: 1.5px; text-transform: uppercase;
   }
 
@@ -210,11 +224,11 @@ body {
   }
   .da-seg button:hover { color: hsl(var(--foreground)); }
   .da-seg button.on {
-    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8));
+    background: hsl(var(--primary));
     color: hsl(var(--primary-foreground)); font-weight: 600;
   }
   .da-seg button.on .hint { color: hsl(var(--primary-foreground) / 0.66); }
-  .da-seg button .hint { font-size: 10px; color: hsl(var(--muted-foreground)); opacity: .7; }
+  .da-seg button .hint { font-size: 12px; color: hsl(var(--muted-foreground)); opacity: .7; }
   @media (max-width: 640px) { .da-seg button .hint { display: none; } }
 
   /* 語氣滑桿 */
@@ -229,13 +243,13 @@ body {
   .da-track {
     position: absolute; left: 0; right: 0; top: 50%;
     transform: translateY(-50%); height: 6px;
-    background: linear-gradient(to right, hsl(var(--primary) / 0.25), hsl(var(--accent) / 0.25));
+    background: hsl(var(--primary) / 0.2);
     border-radius: 999px;
   }
   .da-fill {
     position: absolute; left: 0; top: 50%; transform: translateY(-50%);
     height: 6px;
-    background: linear-gradient(to right, hsl(var(--primary)), hsl(var(--accent)));
+    background: hsl(var(--primary));
     border-radius: 999px;
   }
   .da-tick {
@@ -258,8 +272,8 @@ body {
   /* 側欄歷史紀錄 */
   .da-side-card {
     background: hsl(var(--card)); border: 1px solid hsl(var(--border));
-    border-radius: 24px; padding: 16px;
-    box-shadow: 0 14px 34px -18px hsl(var(--primary) / 0.28);
+    border-radius: 16px; padding: 12px;
+    box-shadow: 0 1px 2px hsl(200 30% 12% / 0.05);
   }
   .da-side-h3 {
     font-size: 20px; font-weight: 800; margin: 0 0 14px;
@@ -299,8 +313,8 @@ body {
 
   .da-tip {
     margin-top: 16px;
-    background: linear-gradient(135deg, hsl(var(--accent) / 0.12), hsl(var(--card)));
-    border: 1px solid hsl(var(--accent) / 0.28); border-radius: 24px; padding: 20px;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border)); border-left: 4px solid hsl(var(--accent)); border-radius: 12px; padding: 16px 18px;
   }
   .da-tip .lab {
     display: inline-flex; align-items: center; gap: 6px;

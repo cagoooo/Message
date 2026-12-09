@@ -82,7 +82,7 @@ export function AuthStatusBar({
     return (
       <div
         role="status"
-        className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-gradient-to-r from-primary/10 via-secondary/50 to-accent/10 px-4 py-4 sm:px-5"
+        className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-card px-4 py-4 sm:px-5"
       >
         <div className="flex items-start gap-3 min-w-0">
           <ShieldCheck className="h-6 w-6 shrink-0 text-primary mt-0.5" />

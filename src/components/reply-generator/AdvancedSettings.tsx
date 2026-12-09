@@ -107,7 +107,7 @@ export function AdvancedSettings({
         value="advanced"
         className={cn(
           "overflow-hidden rounded-2xl border border-primary/15",
-          "bg-gradient-to-br from-card via-secondary/30 to-card",
+          "bg-card",
           "shadow-sm shadow-primary/5",
           "data-[state=open]:shadow-md data-[state=open]:shadow-primary/10",
           "data-[state=open]:border-primary/25",
@@ -118,7 +118,7 @@ export function AdvancedSettings({
         <AccordionTrigger className="hover:no-underline px-5 py-4 group/trigger">
           <span className="flex items-center gap-3 flex-1 text-left">
             {/* 圓角徽章 icon — 呼應 nav logo */}
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent shadow-sm shadow-primary/30 ring-2 ring-background/50 shrink-0">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary shrink-0">
               <Settings2 className="h-4 w-4 text-primary-foreground" />
             </span>
             <span className="flex-1 min-w-0">
@@ -140,7 +140,7 @@ export function AdvancedSettings({
             className={cn(
               "relative rounded-xl bg-primary/5 border border-primary/10",
               "px-4 py-3 mb-5 text-xs sm:text-[13px] leading-relaxed text-muted-foreground",
-              "before:content-[''] before:absolute before:left-0 before:top-3 before:bottom-3 before:w-1 before:rounded-r-full before:bg-gradient-to-b before:from-primary before:to-accent",
+              "before:content-[''] before:absolute before:left-0 before:top-3 before:bottom-3 before:w-1 before:rounded-r-full before:bg-primary",
               "pl-5",
             )}
           >
@@ -240,7 +240,7 @@ export function AdvancedSettings({
                 onClick={onSaveDefaults}
                 className={cn(
                   "rounded-full px-4 text-xs font-semibold",
-                  "bg-gradient-to-r from-primary to-accent text-primary-foreground",
+                  "bg-primary text-primary-foreground",
                   "shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30",
                   "hover:brightness-110 transition-all",
                 )}

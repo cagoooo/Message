@@ -125,7 +125,7 @@ export const GeneratedReplyCard = forwardRef<HTMLDivElement, GeneratedReplyCardP
         }}
       >
       <Card className="mt-6 shadow-xl bg-card">
-        <CardHeader className="text-center p-4 rounded-t-lg bg-gradient-to-br from-primary/20 via-accent/15 to-secondary/20 border-b border-border shadow-sm">
+        <CardHeader className="text-center p-4 rounded-t-lg bg-secondary/60 border-b border-border shadow-sm">
           <CardTitle className="text-2xl font-bold text-primary tracking-tight">
             建議回覆
           </CardTitle>
@@ -140,7 +140,7 @@ export const GeneratedReplyCard = forwardRef<HTMLDivElement, GeneratedReplyCardP
               transition={{ duration: 0.35, ease: "easeOut" }}
               className={cn(
                 "w-full rounded-md shadow-sm p-4 sm:p-6 border text-base sm:text-lg",
-                "bg-gradient-to-br from-primary/15 via-background to-accent/15 dark:from-primary/30 dark:via-background/20 dark:to-accent/30",
+                "bg-card",
                 "text-foreground border-border",
                 "leading-loose",
                 "generated-reply-textarea min-h-[160px]",

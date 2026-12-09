@@ -141,7 +141,7 @@ function SubmitButton({ isPending, disabled = false }: { isPending: boolean; dis
       type="submit"
       disabled={isPending || disabled}
       size="lg"
-      className="w-full sm:w-auto px-8 py-6 text-base font-semibold rounded-full bg-gradient-to-r from-primary via-primary to-accent text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 hover:brightness-110 transform transition-all duration-300 ease-out hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/70 disabled:opacity-70 disabled:hover:scale-100"
+      className="w-full sm:w-auto px-8 py-6 text-base font-semibold rounded-lg bg-accent text-accent-foreground shadow-sm hover:brightness-110 transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/70 disabled:opacity-70 disabled:hover:scale-100"
     >
       {isPending ? (
         <>
@@ -621,8 +621,8 @@ export function ReplyGeneratorForm() {
         : "✅ 回覆完成";
 
   return (
-    <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1440px] mx-auto grid lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px] gap-6 lg:gap-8 items-start animate-fade-up">
-      {/* === 左欄：主對話卡 + 結果 === */}
+    <div className="app-shell grid lg:grid-cols-2 gap-5 lg:gap-8 items-start animate-fade-up">
+      {/* === 左欄：輸入工作區 === */}
       <div className="min-w-0">
       <AuthStatusBar
         user={authUser}
@@ -634,20 +634,20 @@ export function ReplyGeneratorForm() {
       {(remainingToday === 0 || state?.quotaExceeded) && (
         <GeminiSkillBanner limit={DAILY_LIMIT} className="mb-4" />
       )}
-      <Card className="overflow-hidden border-primary/15 shadow-2xl shadow-primary/10 bg-card/95 backdrop-blur-sm rounded-3xl">
-        <CardHeader className="relative p-5 sm:p-6 bg-gradient-to-br from-primary/8 via-secondary/40 to-accent/8 border-b border-dashed border-border/60">
+      <Card className="panel overflow-hidden">
+        <CardHeader className="relative p-4 sm:p-5 border-b border-border/70">
           {/* 對話草稿區 + 步驟 pill — 左側「回」徽章 + 副標、右側 step pill / HistoryPanel 入口 */}
           <div className="relative flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground font-black text-xl shadow-lg shadow-primary/40">
-                回
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">
+                1
               </div>
               <div>
-                <CardTitle className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
-                  對話草稿區
+                <CardTitle className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
+                  輸入家長的話
                 </CardTitle>
-                <CardDescription className="text-sm sm:text-base text-foreground/70 font-medium mt-1">
-                  家長訊息 · 選擇情境 · 產生回覆
+                <CardDescription className="text-sm text-muted-foreground mt-0.5">
+                  選情境、貼訊息，按下產生
                 </CardDescription>
               </div>
             </div>
@@ -668,10 +668,10 @@ export function ReplyGeneratorForm() {
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           <Form {...form}>
             <form
-              className="space-y-8"
+              className="space-y-6"
               onSubmit={(e) => {
                 e.preventDefault();
                 form.handleSubmit(handleSubmit)();
@@ -688,8 +688,8 @@ export function ReplyGeneratorForm() {
                     : "w-full bg-background";
                   return (
                     <FormItem>
-                      <FormLabel className="inline-flex items-center gap-2 px-4 py-2 text-base font-bold rounded-full bg-secondary text-secondary-foreground border border-primary/25 shadow-sm">
-                        <span className="inline-block w-2 h-2 rounded-full bg-primary" />
+                      <FormLabel className="field-label">
+                        <span className="field-num">A</span>
                         選擇情境
                       </FormLabel>
                       <Select
@@ -799,8 +799,8 @@ export function ReplyGeneratorForm() {
                         : "text-muted-foreground";
                   return (
                     <FormItem>
-                      <FormLabel className="inline-flex items-center gap-2 px-4 py-2 text-base font-bold rounded-full bg-secondary text-secondary-foreground border border-accent/30 shadow-sm">
-                        <span className="inline-block w-2 h-2 rounded-full bg-accent" />
+                      <FormLabel className="field-label">
+                        <span className="field-num">B</span>
                         家長訊息 / 陳述狀況
                         {hasImage && (
                           <span className="ml-1 text-xs font-semibold text-muted-foreground">
@@ -815,9 +815,9 @@ export function ReplyGeneratorForm() {
                               ? "已附截圖，AI 會直接讀圖。如有額外想補充的細節再填這裡（選填）..."
                               : "在此貼上家長的訊息，或簡要描述情況..."
                           }
-                          rows={6}
+                          rows={8}
                           {...field}
-                          className="mt-1 block w-full rounded-md shadow-sm p-3 sm:p-4 text-base sm:text-lg leading-relaxed bg-input text-foreground focus:ring-2 focus:ring-accent focus:border-accent hover:shadow-lg transition-all duration-300 ease-in-out placeholder-muted-foreground"
+                          className="mt-1 block w-full rounded-lg p-3 sm:p-4 text-base leading-relaxed bg-input text-foreground focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted-foreground min-h-[11rem]"
                         />
                       </FormControl>
                       <FormDescription className={toneCls}>
@@ -903,7 +903,7 @@ export function ReplyGeneratorForm() {
                     variant="outline"
                     disabled={isPending}
                     onClick={handleResetForm}
-                    className="w-full sm:w-auto transform transition-transform duration-300 ease-in-out hover:scale-105 active:scale-100"
+                    className="w-full sm:w-auto active:scale-[0.98]"
                   >
                     <RefreshCw className="mr-2 h-4 w-4" />
                     重設表單
@@ -914,33 +914,6 @@ export function ReplyGeneratorForm() {
           </Form>
         </CardContent>
       </Card>
-
-      {isPending && !generatedReply && <LoadingCard />}
-
-      {state?.error && !state.fieldErrors && !isPending && (
-        <div className="mt-6 space-y-3">
-          <Alert variant="destructive">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>{state.quotaExceeded ? "今天的次數已用完" : "錯誤"}</AlertTitle>
-            <AlertDescription>{state.error}</AlertDescription>
-          </Alert>
-          {state.quotaExceeded && <GeminiSkillBanner limit={DAILY_LIMIT} />}
-        </div>
-      )}
-
-      {generatedReply && (
-        <GeneratedReplyCard
-          ref={replyCardRef}
-          reply={generatedReply}
-          onCopy={handleCopyReply}
-          onRefine={handleRefine}
-          isRefining={isPending}
-          refineDisabled={!turnstileToken || !authUser}
-          loginRequired={!authLoading && !authUser}
-          onLogin={() => void handleSignIn()}
-          signingIn={signingIn}
-        />
-      )}
 
       {/* PII 個資警示 Dialog */}
       <AlertDialog
@@ -992,12 +965,60 @@ export function ReplyGeneratorForm() {
         </AlertDialogContent>
       </AlertDialog>
       </div>
-      {/* === 右欄：側欄歷史紀錄（≥ lg 才顯示，手機用 CardHeader 內的 HistoryPanel）=== */}
-      {historyHydrated && (
-        <div className="hidden lg:block">
-          <SideHistory items={historyItems} onApply={handleApplyHistory} />
+      {/* === 右欄：回覆結果 + 最近回覆 === */}
+      <div className="min-w-0 space-y-5 lg:space-y-6">
+        <div className="flex items-center gap-3 px-1">
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground font-bold text-lg">
+            2
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">小幫手的回覆</h2>
+            <p className="text-sm text-muted-foreground mt-0.5">可直接複製，或用下方按鈕微調</p>
+          </div>
+        </div>
+      {isPending && !generatedReply && <LoadingCard />}
+
+      {state?.error && !state.fieldErrors && !isPending && (
+        <div className="space-y-3">
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>{state.quotaExceeded ? "今天的次數已用完" : "錯誤"}</AlertTitle>
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+          {state.quotaExceeded && <GeminiSkillBanner limit={DAILY_LIMIT} />}
         </div>
       )}
+
+      {generatedReply && (
+        <GeneratedReplyCard
+          ref={replyCardRef}
+          reply={generatedReply}
+          onCopy={handleCopyReply}
+          onRefine={handleRefine}
+          isRefining={isPending}
+          refineDisabled={!turnstileToken || !authUser}
+          loginRequired={!authLoading && !authUser}
+          onLogin={() => void handleSignIn()}
+          signingIn={signingIn}
+        />
+      )}
+
+        {!generatedReply && !isPending && !state?.error && (
+          <div className="empty-pane">
+            <p className="text-base font-semibold text-foreground">回覆會出現在這裡</p>
+            <ol className="mt-3 space-y-2 text-sm text-muted-foreground text-left list-decimal list-inside">
+              <li>左邊選一個最接近的情境</li>
+              <li>貼上家長的訊息，或附上對話截圖</li>
+              <li>按「產生回覆建議」，約 10 秒內完成</li>
+            </ol>
+          </div>
+        )}
+        {historyHydrated && (
+          <div className="hidden lg:block">
+            <SideHistory items={historyItems} onApply={handleApplyHistory} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

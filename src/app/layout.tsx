@@ -153,7 +153,7 @@ export default function RootLayout({
         <footer className="relative mt-12 sm:mt-16">
           {/* Direction A 配色 footer：dashed 頂線 + 漸層底 + 雙色點裝飾 + 副標 */}
           <div className="absolute inset-x-0 top-0 h-px bg-[repeating-linear-gradient(90deg,hsl(var(--border))_0_8px,transparent_8px_16px)]" />
-          <div className="bg-gradient-to-b from-transparent via-secondary/30 to-secondary/60 dark:via-secondary/20 dark:to-secondary/30 backdrop-blur-sm">
+          <div className="bg-secondary/50">
             <div className="mx-auto max-w-5xl px-6 pt-8 pb-20 sm:pt-10 sm:pb-16 text-center">
               {/* 主品牌行：心形 + 學校 + 老師 */}
               <p className="inline-flex items-center justify-center flex-wrap gap-x-1.5 gap-y-1 text-sm font-medium text-muted-foreground">
@@ -165,7 +165,7 @@ export default function RootLayout({
                   href="https://cagoooo.github.io/Akai/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent hover:underline underline-offset-4 decoration-2 decoration-primary/60 transition-all"
+                  className="group inline-flex items-center gap-1.5 font-bold text-primary hover:underline underline-offset-4 decoration-2 decoration-primary/60 transition-all"
                 >
                   阿凱老師
                   <span className="text-accent text-base group-hover:scale-110 transition-transform" aria-hidden>♥</span>

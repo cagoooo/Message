@@ -20,7 +20,7 @@ export function GeminiSkillBanner({ limit, className = "" }: GeminiSkillBannerPr
       href={GEMINI_SKILL_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group block rounded-2xl border-2 border-primary/40 bg-gradient-to-r from-primary/10 via-secondary/60 to-accent/15 px-4 py-4 sm:px-5 shadow-md transition-all duration-200 hover:border-primary hover:shadow-lg ${className}`}
+      className={`group block rounded-2xl border-2 border-primary/40 bg-secondary/70 px-4 py-4 sm:px-5 shadow-md transition-all duration-200 hover:border-primary hover:shadow-lg ${className}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1 min-w-0">
