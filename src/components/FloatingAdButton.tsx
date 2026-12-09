@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Bot, ExternalLink, Sparkles, Wand2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { OPEN_SUPPORT_EVENT } from "@/components/SupportBoba";
 
 const RECOMMENDED_TOOLS = [
   {
@@ -104,6 +105,26 @@ export function FloatingAdButton() {
                 <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70 group-hover:text-primary transition-colors" />
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                window.dispatchEvent(new Event(OPEN_SUPPORT_EVENT));
+              }}
+              className="group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-base">
+                🧋
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-foreground leading-tight truncate">
+                  請我喝杯珍奶
+                </span>
+                <span className="block text-[11px] text-muted-foreground leading-snug truncate mt-0.5">
+                  支持阿凱老師開發小工具
+                </span>
+              </span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

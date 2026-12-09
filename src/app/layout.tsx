@@ -4,6 +4,7 @@ import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FloatingAdButton } from '@/components/FloatingAdButton';
+import { SupportBoba } from '@/components/SupportBoba';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { AdminAccessButton } from '@/components/AdminAccessButton';
@@ -171,6 +172,7 @@ export default function RootLayout({
                   <span className="text-foreground/60 font-medium">設計</span>
                 </a>
               </p>
+              <SupportBoba />
               {/* 副標：價值主張 */}
               <p className="mt-3 text-xs text-muted-foreground/70 tracking-wider">
                 親師溝通 · 同理回應 · 教學專業
