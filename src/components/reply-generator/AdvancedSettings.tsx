@@ -7,7 +7,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import {
-  Form,
   FormControl,
   FormDescription,
   FormField,
@@ -32,10 +31,8 @@ import {
   User,
   GraduationCap,
   StickyNote,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type { UseFormReturn } from "react-hook-form";
 
 const GRADES = [
@@ -71,7 +68,7 @@ interface AdvancedSettingsProps {
   hasDefaults: boolean;
 }
 
-// 共用：欄位 label 帶圖示 + 主色點
+// 共用：欄位 label 帶圖示
 function FieldLabel({
   icon: Icon,
   children,
@@ -80,20 +77,15 @@ function FieldLabel({
   children: React.ReactNode;
 }) {
   return (
-    <FormLabel className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground/90">
-      <Icon className="h-3.5 w-3.5 text-primary" />
+    <FormLabel className="flex items-center gap-2 text-base font-semibold text-foreground">
+      <Icon className="h-4 w-4 text-primary" />
       {children}
     </FormLabel>
   );
 }
 
-// 共用：input className（圓角 + focus 主色 ring）
-const inputCls = cn(
-  "rounded-xl border-border/70 bg-card/70 backdrop-blur-sm",
-  "transition-all duration-200",
-  "hover:border-primary/40",
-  "focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary",
-);
+// 共用：input className（md:text-base 是為了蓋掉 shadcn 預設在電腦版縮小成 14px）
+const inputCls = "h-12 rounded-xl bg-white text-base md:text-base";
 
 export function AdvancedSettings({
   form,
@@ -103,64 +95,24 @@ export function AdvancedSettings({
 }: AdvancedSettingsProps) {
   return (
     <Accordion type="single" collapsible className="w-full">
-      <AccordionItem
-        value="advanced"
-        className={cn(
-          "overflow-hidden rounded-2xl border border-primary/15",
-          "bg-card",
-          "shadow-sm shadow-primary/5",
-          "data-[state=open]:shadow-md data-[state=open]:shadow-primary/10",
-          "data-[state=open]:border-primary/25",
-          "transition-all duration-300",
-        )}
-      >
-        {/* === Trigger（折疊標題列）=== */}
-        <AccordionTrigger className="hover:no-underline px-5 py-4 group/trigger">
-          <span className="flex items-center gap-3 flex-1 text-left">
-            {/* 圓角徽章 icon — 呼應 nav logo */}
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary shrink-0">
-              <Settings2 className="h-4 w-4 text-primary-foreground" />
-            </span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-sm font-semibold text-foreground">
-                進階情境
-                <span className="ml-1.5 text-xs font-normal text-muted-foreground">（選填）</span>
+      <AccordionItem value="advanced" className="extra">
+        <AccordionTrigger className="px-4 py-3.5 text-left hover:no-underline">
+          <span className="flex min-w-0 items-center gap-3">
+            <Settings2 className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0">
+              <span className="block text-base font-semibold text-foreground">
+                加上學校和班級資料
               </span>
-              <span className="block text-xs text-muted-foreground mt-0.5 truncate">
-                讓回覆更貼近你的學校與班級
+              <span className="block text-sm font-normal text-muted-foreground">
+                可以不填，填了回覆會更像你寫的
               </span>
             </span>
           </span>
         </AccordionTrigger>
 
-        {/* === 內容 === */}
-        <AccordionContent className="px-5 pt-1 pb-5">
-          {/* 說明卡：紫色細邊條 + 主色強調 */}
-          <div
-            className={cn(
-              "relative rounded-xl bg-primary/5 border border-primary/10",
-              "px-4 py-3 mb-5 text-xs sm:text-[13px] leading-relaxed text-muted-foreground",
-              "before:content-[''] before:absolute before:left-0 before:top-3 before:bottom-3 before:w-1 before:rounded-r-full before:bg-primary",
-              "pl-5",
-            )}
-          >
-            填入學校、老師名、年級，AI 會在回覆中適度納入語氣與用詞。
-            <span className="text-primary font-semibold">儲存後下次自動帶入</span>
-            ，純存在本機（
-            <span className="font-medium">不上雲端</span>）。
-          </div>
-
-          {/* === Sub-section 1：常用設定（會儲存） === */}
-          <div className="rounded-2xl bg-card/60 border border-border/50 p-4 space-y-4 backdrop-blur-sm">
-            <div className="flex items-center justify-between gap-2">
-              <h4 className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary/80">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary" />
-                常用設定
-              </h4>
-              <span className="text-[10.5px] text-muted-foreground/80">儲存後下次帶入</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <AccordionContent className="space-y-5 px-4 pb-5 pt-1">
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="schoolName"
@@ -220,7 +172,7 @@ export function AdvancedSettings({
                         <SelectItem
                           key={g}
                           value={g}
-                          className="rounded-lg my-0.5 mx-1 cursor-pointer focus:bg-secondary"
+                          className="cursor-pointer rounded-lg py-2.5 text-base focus:bg-secondary focus:text-secondary-foreground"
                         >
                           {g}
                         </SelectItem>
@@ -232,68 +184,38 @@ export function AdvancedSettings({
               )}
             />
 
-            {/* 儲存 / 清除 按鈕 */}
-            <div className="flex flex-wrap gap-2 pt-1 -mb-1">
-              <Button
-                type="button"
-                size="sm"
-                onClick={onSaveDefaults}
-                className={cn(
-                  "rounded-full px-4 text-xs font-semibold",
-                  "bg-primary text-primary-foreground",
-                  "shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/30",
-                  "hover:brightness-110 transition-all",
-                )}
-              >
-                <Save className="mr-1.5 h-3.5 w-3.5" />
-                儲存為預設
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button type="button" variant="outline" onClick={onSaveDefaults} className="btn-quiet">
+                <Save aria-hidden />
+                記住這些資料
               </Button>
               {hasDefaults && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={onClearDefaults}
-                  className="rounded-full text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                >
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-                  清除預設
+                <Button type="button" variant="ghost" onClick={onClearDefaults} className="h-12 text-base">
+                  <RotateCcw aria-hidden />
+                  不要記住
                 </Button>
               )}
+              <p className="text-sm text-muted-foreground">只存在這台裝置，下次自動帶入</p>
             </div>
           </div>
 
-          {/* === Sub-section 2：本次備註（不儲存） === */}
-          <div className="rounded-2xl bg-accent/5 border border-accent/15 p-4 space-y-3 mt-4 backdrop-blur-sm">
-            <div className="flex items-center justify-between gap-2">
-              <h4 className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-accent">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" />
-                本次備註
-              </h4>
-              <span className="text-[10.5px] text-muted-foreground/80">不儲存・每次獨立</span>
-            </div>
-
+          <div>
             <FormField
               control={form.control}
               name="notes"
               render={({ field }) => (
                 <FormItem className="space-y-1.5">
-                  <FieldLabel icon={StickyNote}>特殊備註（針對這次回覆）</FieldLabel>
+                  <FieldLabel icon={StickyNote}>這次想特別提醒小幫手的事</FieldLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="例：這位家長特別重視書面紀錄／孩子有過敏體質／已多次溝通..."
+                      placeholder="例：這位家長重視書面紀錄、這件事已經談過兩次"
                       rows={3}
                       {...field}
                       value={field.value ?? ""}
-                      className={cn(inputCls, "resize-none")}
+                      className="rounded-xl bg-white text-base md:text-base"
                     />
                   </FormControl>
-                  <FormDescription className="flex items-start gap-1.5 text-[11.5px] text-muted-foreground">
-                    <Sparkles className="h-3 w-3 mt-0.5 shrink-0 text-accent" />
-                    <span>
-                      此欄不會儲存為預設，AI 會把它當成本次回覆的特別提示。
-                    </span>
-                  </FormDescription>
+                  <FormDescription className="text-sm">只用在這一則，不會記住</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

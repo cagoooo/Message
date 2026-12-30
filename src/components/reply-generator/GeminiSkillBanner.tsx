@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Sparkles } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 /** 教師回覆小幫手 Gemini 技能（SKILL.md）下載與安裝教學網站 */
 export const GEMINI_SKILL_URL = "https://cagoooo.github.io/message-skill/";
@@ -20,23 +20,16 @@ export function GeminiSkillBanner({ limit, className = "" }: GeminiSkillBannerPr
       href={GEMINI_SKILL_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group block rounded-2xl border-2 border-primary/40 bg-secondary/70 px-4 py-4 sm:px-5 shadow-md transition-all duration-200 hover:border-primary hover:shadow-lg ${className}`}
+      className={`block rounded-2xl bg-secondary p-5 transition-colors hover:bg-secondary/70 ${className}`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1 min-w-0">
-          <p className="flex items-center gap-1.5 text-base sm:text-lg font-extrabold text-primary">
-            <Sparkles className="h-5 w-5 shrink-0" />
-            今天的 {limit} 次額度已用完？改用自己的 Gemini 免費繼續寫
-          </p>
-          <p className="text-sm text-foreground/85 leading-relaxed">
-            把「教師回覆小幫手」做成 <strong>SKILL.md 技能包</strong> 裝進你的 Gemini，完整保留 12 種情境、語氣長度、LINE 截圖與微調功能，改用自己 Gemini 的免費額度、不受每日 {limit} 次限制！
-          </p>
-        </div>
-        <span className="inline-flex items-center justify-center gap-1.5 shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
-          前往下載技能包
-          <ExternalLink className="h-4 w-4" />
-        </span>
-      </div>
+      <p className="text-lg font-bold text-foreground">今天的 {limit} 次額度已用完，先休息一下吧</p>
+      <p className="mt-1.5 text-base leading-relaxed text-foreground/85">
+        還想繼續寫，可以把 SKILL.md 技能包裝進自己的 Gemini，12 種情境、語氣長度和截圖都能用，不受每天 {limit} 次限制
+      </p>
+      <span className="mt-3 inline-flex items-center gap-2 text-base font-semibold text-primary underline underline-offset-4">
+        看怎麼安裝
+        <ExternalLink className="h-4 w-4" aria-hidden />
+      </span>
     </a>
   );
 }

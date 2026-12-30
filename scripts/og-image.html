@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- 1200×630 分享圖的版型；改完執行 npm run gen:og 會重新拍成 public/og-image.png -->
+<html lang="zh-Hant">
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=block" />
+<style>
+  :root {
+    --primary: 165 42% 27%; --sun: 27 90% 74%; --ink: hsl(170 32% 16%);
+    --ridge-far: #c5dcd9; --ridge-mid: #abcdc3; --ridge-near: #8fbbaa; --tree: #6fa390;
+    --lake: #cfe4e4; --ripple: #f4f9f6; --school-wall: #fbfaf3; --school-roof: #5f8f80; --school-window: #a9cbd0;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: var(--ink);
+    font-family: "LXGW WenKai TC", "Microsoft JhengHei", serif; background: linear-gradient(#d3e7ee, #f7f1e2 62%); }
+  .scene-land { position: absolute; inset: auto 0 0; width: 100%; height: 420px; }
+  .scene-school { display: none; }   /* 會被信紙擋住一半 */
+  .sun { position: absolute; left: 640px; top: 52px; width: 120px; height: 120px; border-radius: 50%;
+    background: hsl(var(--sun)); box-shadow: 0 0 0 18px hsl(var(--sun) / .28), 0 0 0 38px hsl(var(--sun) / .14); }
+  .words { position: absolute; left: 72px; top: 76px; }
+  .logo { width: 92px; display: block; margin-bottom: 26px; }
+  h1 { font-size: 86px; line-height: 1.2; letter-spacing: 1px; }
+  .line { margin-top: 14px; font-size: 38px; }
+  .by { position: absolute; left: 72px; bottom: 40px; padding: 12px 28px; border-radius: 99px; background: hsl(var(--primary)); color: #fff; font-size: 28px; }
+  .letter { position: absolute; right: 64px; top: 96px; width: 372px; height: 440px; padding: 34px 34px 0; border-radius: 10px; background: #fff;
+    box-shadow: 0 34px 60px -30px rgb(28 54 48 / .55); transform: rotate(2deg); font-size: 29px; line-height: 58px; }
+  .letter div { height: 348px; background: repeating-linear-gradient(transparent 0 57px, #cfdcd7 57px 58px); }
+</style>
+<body>
+<svg
+        class="scene-land"
+        viewBox="0 0 1600 420"
+        preserveAspectRatio="xMaxYMax slice"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+                <path
+          fill="var(--ridge-far)"
+          d="M0 196C90 168 150 150 236 158c84 8 128 40 214 34 96-7 150-70 254-74 92-3 140 46 226 50 98 4 150-64 262-66 96-2 150 44 226 56 74 12 128-2 182-12V420H0Z"
+        />
+                <path
+          fill="var(--ridge-mid)"
+          d="M0 236c70-26 150-44 236-34 104 12 160 40 262 32 88-7 142-34 232-34 104 0 168 42 268 40 92-2 138-48 232-52 98-4 160 26 232 34 52 6 96 0 138-8V420H0Z"
+        />
+                <g class="scene-school" transform="translate(1440 170)">
+          <rect x="0" y="22" width="86" height="34" fill="var(--school-wall)" />
+          <path d="M-4 22h94l-8-9H4Z" fill="var(--school-roof)" />
+          <rect x="33" y="2" width="20" height="54" fill="var(--school-wall)" />
+          <path d="M30 2h26L43-9Z" fill="var(--school-roof)" />
+          <circle cx="43" cy="13" r="4.5" fill="var(--school-window)" />
+          <g fill="var(--school-window)">
+            <rect x="7" y="30" width="7" height="8" />
+            <rect x="19" y="30" width="7" height="8" />
+            <rect x="60" y="30" width="7" height="8" />
+            <rect x="72" y="30" width="7" height="8" />
+            <rect x="39" y="42" width="8" height="14" />
+          </g>
+          <path d="M104 56V8" stroke="var(--school-roof)" stroke-width="2" />
+          <path d="M104 9c7-4 11 3 18 0v11c-7 3-11-4-18 0Z" fill="hsl(var(--sun))" />
+        </g>
+                <path
+          fill="var(--ridge-near)"
+          d="M0 262c96-30 190-34 290-18 96 15 176 34 286 26 124-9 190-34 316-30 116 4 180 30 292 20 92-8 152-34 246-38 70-3 122 8 170 18V420H0Z"
+        />
+                <g fill="var(--tree)">
+          <path d="M70 252c-13 0-20-11-15-21-8-9-1-22 11-21 5-11 21-10 24 1 12 2 16 15 8 22 5 11-4 20-16 19Z" />
+          <path d="M120 250c-9 0-14-8-11-15-5-7 0-16 8-15 4-8 15-7 17 1 9 1 11 11 6 16 3 7-3 14-12 13Z" />
+          <path d="M1400 232c-10 0-15-9-12-17-6-7-1-17 9-16 4-9 16-8 19 1 9 1 12 12 6 17 4 9-3 16-13 15Z" />
+          <path d="M1580 238c-13 0-20-11-15-21-8-9-1-22 11-21 5-11 21-10 24 1 12 2 16 15 8 22 5 11-4 20-16 19Z" />
+        </g>
+                <path
+          fill="var(--lake)"
+          d="M0 292c180-14 330 6 520 4 210-3 330-20 540-14 200 6 350 14 540-2V420H0Z"
+        />
+        <g stroke="var(--ripple)" stroke-width="3" stroke-linecap="round">
+          <path d="M40 322h90M160 338h46M1190 316h120M1346 332h64M1480 318h70M560 326h110M700 342h52M960 334h84" />
+        </g>
+      </svg>
+  <div class="sun"></div>
+  <div class="words">
+    <svg class="logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="hsl(var(--primary))" /><circle cx="24" cy="20" r="8.5" fill="hsl(var(--sun))" /><path d="M9 21.5 24 32l15-10.5V35a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4Z" fill="#fff" /></svg>
+    <h1>教師回覆<br />小幫手</h1>
+    <p class="line">難回的家長訊息，陪你好好說清楚</p>
+  </div>
+  <div class="letter"><div>給老師：<br />先不急著回<br />喝口水，深呼吸<br />這則訊息<br />我們一起回</div></div>
+  <p class="by">石門國小　阿凱老師</p>
+</body>
+</html>

@@ -11,10 +11,13 @@ import { useFakeProgress } from "@/hooks/use-fake-progress";
 import { useFormDefaults } from "@/hooks/use-form-defaults";
 import { useToast } from "@/hooks/use-toast";
 import { useGoogleAuth } from "@/hooks/use-google-auth";
-import { AuthStatusBar, GoogleSignInButton } from "@/components/auth/GoogleLogin";
+import { AuthChip, GoogleSignInButton } from "@/components/auth/GoogleLogin";
 import { detectPII, maskPII, type PIIWarning } from "@/lib/pii-detector";
 import { HistoryPanel } from "@/components/HistoryPanel";
-import { SideHistory } from "@/components/SideHistory";
+import { HistoryShelf } from "@/components/HistoryShelf";
+import { BrandMark } from "@/components/scene/BrandMark";
+import { LakeScene } from "@/components/scene/LakeScene";
+import { Welcome } from "@/components/scene/Welcome";
 import {
   GeneratedReplyCard,
   type RefineInstruction,
@@ -23,10 +26,10 @@ import { AdvancedSettings } from "@/components/reply-generator/AdvancedSettings"
 import { ImageUpload } from "@/components/reply-generator/ImageUpload";
 import type { ProcessedImage } from "@/lib/image-processor";
 import { LoadingCard } from "@/components/reply-generator/LoadingCard";
-import {
-  SCENARIOS,
-  getScenarioLabel,
-} from "@/components/reply-generator/constants";
+import { ScenarioPicker } from "@/components/reply-generator/ScenarioPicker";
+import { TeacherNote } from "@/components/reply-generator/TeacherNote";
+import { ToneAndLength, type ReplyLength } from "@/components/reply-generator/ToneAndLength";
+import { getScenarioLabel } from "@/components/reply-generator/constants";
 import {
   GEMINI_SKILL_URL,
   GeminiSkillBanner,
@@ -36,22 +39,7 @@ import {
   type TurnstileWidgetHandle,
 } from "@/components/reply-generator/TurnstileWidget";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Form,
   FormControl,
@@ -72,19 +60,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Progress } from "@/components/ui/progress";
-import {
-  AlertTriangle,
-  BotMessageSquare,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-} from "lucide-react";
+import { AlertTriangle, Feather, Loader2, RotateCcw } from "lucide-react";
 
 const formSchema = z.object({
   scenario: z
-    .string({ error: "請選擇一個情境。" })
-    .min(1, "必須填寫情境。"),
+    .string({ error: "請選一個最接近的狀況" })
+    .min(1, "請選一個最接近的狀況"),
   // 訊息長度的條件式驗證（有圖片可不填、無圖片至少 5 字）改在 handleSubmit 自訂處理，
   // schema 本身不擋空字串。
   parentMessage: z.string(),
@@ -98,14 +79,13 @@ type FormSchemaType = z.infer<typeof formSchema>;
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-// Direction A 長度與語氣指示注入 — 將前端使用者選擇拼到訊息前綴，
+// 長度與語氣：把老師的選擇拼到訊息前綴，
 // 由 LLM 自然遵守，零後端 schema 改動。
 const LENGTH_INSTRUCTIONS = {
   short:    "請寫成簡短版本，僅 1–2 句、不超過 60 字。",
   standard: "請寫成標準版本，約 1 段、120–250 字。",
   detailed: "請寫成完整版本，含問候、背景描述、行動方案、收尾，約 300–500 字。",
 } as const;
-const TONE_LABELS = ["極正式", "正式", "平衡", "親切", "非常親切"] as const;
 const TONE_INSTRUCTIONS = [
   "用極正式、公文式的語氣，使用敬語與書面用語。",
   "用正式、客氣、中性的語氣。",
@@ -113,170 +93,36 @@ const TONE_INSTRUCTIONS = [
   "用親切、溫暖的語氣，可以用一些口語但仍保持專業。",
   "用非常親切、溫暖、像對朋友一樣的口吻，但仍尊重彼此。",
 ] as const;
-function toneToIndex(v: number): number {
-  if (v < 0.125) return 0;
-  if (v < 0.375) return 1;
-  if (v < 0.625) return 2;
-  if (v < 0.875) return 3;
-  return 4;
-}
 function wrapWithInstructions(
   raw: string,
-  length: keyof typeof LENGTH_INSTRUCTIONS,
-  toneVal: number,
+  length: ReplyLength,
+  /** 0（極正式）～ 4（非常親切） */
+  tone: number,
 ): string {
   return [
     "【寫作指示】",
     `- 長度：${LENGTH_INSTRUCTIONS[length]}`,
-    `- 語氣：${TONE_INSTRUCTIONS[toneToIndex(toneVal)]}`,
+    `- 語氣：${TONE_INSTRUCTIONS[tone]}`,
     "",
     "【家長原始訊息／情境敘述】",
     raw,
   ].join("\n");
 }
 
-function SubmitButton({ isPending, disabled = false }: { isPending: boolean; disabled?: boolean }) {
-  return (
-    <Button
-      type="submit"
-      disabled={isPending || disabled}
-      size="lg"
-      className="w-full sm:w-auto px-8 py-6 text-base font-semibold rounded-lg bg-accent text-accent-foreground shadow-sm hover:brightness-110 transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/70 disabled:opacity-70 disabled:hover:scale-100"
-    >
-      {isPending ? (
-        <>
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-          產生中…
-        </>
-      ) : (
-        <>
-          <Sparkles className="mr-2 h-5 w-5" />
-          產生回覆建議
-        </>
-      )}
-    </Button>
-  );
-}
-
-/**
- * Direction A 工具列：回覆長度（簡短/標準/詳細）+ 語氣滑桿（極正式 ↔ 非常親切）
- */
-function ToneAndLengthToolbar({
-  length,
-  onLengthChange,
-  toneVal,
-  onToneChange,
-}: {
-  length: "short" | "standard" | "detailed";
-  onLengthChange: (v: "short" | "standard" | "detailed") => void;
-  toneVal: number;
-  onToneChange: (v: number) => void;
-}) {
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState(false);
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
-  const lengthOpts: Array<{ k: "short" | "standard" | "detailed"; label: string; hint: string }> = [
-    { k: "short",    label: "簡短", hint: "1–2 句" },
-    { k: "standard", label: "標準", hint: "1 段" },
-    { k: "detailed", label: "詳細", hint: "完整版" },
-  ];
-
-  const setFromX = (clientX: number) => {
-    if (!sliderRef.current) return;
-    const r = sliderRef.current.getBoundingClientRect();
-    const x = clientX - r.left;
-    onToneChange(Math.max(0, Math.min(1, x / r.width)));
-  };
-
-  useEffect(() => {
-    if (!drag) return;
-    const onMove = (e: MouseEvent | TouchEvent) => {
-      const cx = "touches" in e ? e.touches[0]?.clientX ?? 0 : (e as MouseEvent).clientX;
-      setFromX(cx);
-    };
-    const onUp = () => setDrag(false);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    window.addEventListener("touchmove", onMove);
-    window.addEventListener("touchend", onUp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-      window.removeEventListener("touchmove", onMove);
-      window.removeEventListener("touchend", onUp);
-    };
-  }, [drag]);
-
-  const idx = toneToIndex(toneVal);
-
-  return (
-    <div className="da-toolbar">
-      <div>
-        <h5>回覆長度</h5>
-        <div className="da-seg">
-          {lengthOpts.map((o) => (
-            <button
-              type="button"
-              key={o.k}
-              className={length === o.k ? "on" : ""}
-              onClick={() => onLengthChange(o.k)}
-            >
-              {o.label}
-              <span className="hint">{o.hint}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div>
-        <h5>語氣調整</h5>
-        <div className="da-tone">
-          <div className="da-tone-row">
-            <span className="da-tone-end">📋 正式</span>
-            <div
-              className="da-slider"
-              ref={sliderRef}
-              onMouseDown={(e) => {
-                setDrag(true);
-                setFromX(e.clientX);
-              }}
-              onTouchStart={(e) => {
-                setDrag(true);
-                setFromX(e.touches[0].clientX);
-              }}
-            >
-              <div className="da-track" />
-              {ticks.map((t) => (
-                <div key={t} className="da-tick" style={{ left: t * 100 + "%" }} />
-              ))}
-              <div className="da-fill" style={{ width: toneVal * 100 + "%" }} />
-              <div className="da-knob" style={{ left: toneVal * 100 + "%" }} />
-            </div>
-            <span className="da-tone-end">🤗 親切</span>
-          </div>
-          <div className="da-tone-label">
-            語氣：<b>{TONE_LABELS[idx]}</b>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function ReplyGeneratorForm() {
   const [state, setState] = useState<ActionResult>({});
   const [isPending, startTransition] = useTransition();
   const [generatedReply, setGeneratedReply] = useState<string | undefined>();
-  const [isScenarioSelectOpen, setIsScenarioSelectOpen] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   /** 今日剩餘次數：呼叫過一次後由後端告知；還沒呼叫前是 null */
   const [remainingToday, setRemainingToday] = useState<number | null>(null);
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
-  const replyCardRef = useRef<HTMLDivElement>(null);
+  const letterRef = useRef<HTMLElement>(null);
   const [uploadedImage, setUploadedImage] = useState<ProcessedImage | null>(null);
 
-  // Direction A 工具列：回覆長度 + 語氣 — 透過 instruction 前綴注入到 prompt
-  const [length, setLength] = useState<"short" | "standard" | "detailed">("standard");
-  const [toneVal, setToneVal] = useState<number>(0.6);
+  // 回覆長度與語氣：透過 instruction 前綴注入到 prompt
+  const [length, setLength] = useState<ReplyLength>("standard");
+  const [tone, setTone] = useState<number>(2);
 
   // PII 警示狀態：偵測到敏感資料時暫停送出，等使用者確認
   const [piiDialog, setPiiDialog] = useState<{
@@ -299,7 +145,7 @@ export function ReplyGeneratorForm() {
     if (r.ok) {
       toast({
         title: "登入成功",
-        description: "現在可以使用 AI 產生家長回覆了。",
+        description: "可以開始寫回覆了",
         variant: "success",
       });
     } else if (r.error) {
@@ -308,15 +154,27 @@ export function ReplyGeneratorForm() {
   }, [signIn, toast]);
   const handleSignOut = useCallback(async () => {
     await signOut();
-    toast({ title: "已登出", description: "要再使用 AI 產生回覆時，請重新用 Google 帳號登入。" });
+    setTurnstileToken(""); // 驗證框會跟著收起來，舊的 token 不能留著
+    toast({ title: "已登出", description: "下次要寫回覆時，再用 Google 帳號登入就好" });
   }, [signOut, toast]);
   const remindLogin = useCallback(() => {
     toast({
       variant: "destructive",
       title: "請先用 Google 帳號登入",
-      description: "按「使用 Google 帳號登入」完成登入後，就能產生與調整回覆。",
+      description: "按「使用 Google 帳號登入」，完成後就能寫回覆",
     });
   }, [toast]);
+  // 電腦版信紙就在旁邊，看得到就不捲動；手機或信紙在畫面外才帶過去
+  const revealLetter = useCallback(() => {
+    setTimeout(() => {
+      const el = letterRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      if (top >= 0 && top < window.innerHeight * 0.5) return;
+      const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    }, 100);
+  }, []);
   const copyToClipboard = useCopyToClipboard();
   const progress = useFakeProgress(isPending, !!generatedReply);
   const {
@@ -376,16 +234,11 @@ export function ReplyGeneratorForm() {
         });
       }
       toast({
-        title: "回覆已產生！",
-        description: "小幫手已建議一個回覆，並自動存入歷史紀錄。",
+        title: "回覆寫好了",
+        description: "已經存進最近寫過的回覆，傳出去之前記得再看一遍",
         variant: "success",
       });
-      setTimeout(() => {
-        replyCardRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 100);
+      revealLetter();
     }
     if (typeof state?.remaining === "number") setRemainingToday(state.remaining);
     if (state?.error && !state?.fieldErrors) {
@@ -411,7 +264,7 @@ export function ReplyGeneratorForm() {
         message: state.fieldErrors.parentMessage[0],
       });
     }
-  }, [state, toast, form, addHistory]);
+  }, [state, toast, form, addHistory, revealLetter]);
 
   const handleCopyReply = useCallback(() => {
     if (generatedReply) void copyToClipboard(generatedReply);
@@ -426,18 +279,13 @@ export function ReplyGeneratorForm() {
       setGeneratedReply(entry.reply);
       setState({});
       toast({
-        title: "已套回表單",
-        description: `已載入「${entry.scenarioLabel}」這份紀錄。`,
+        title: "拿回來了",
+        description: `已放回「${entry.scenarioLabel}」這則訊息和回覆`,
         variant: "success",
       });
-      setTimeout(() => {
-        replyCardRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 100);
+      revealLetter();
     },
-    [form, toast],
+    [form, toast, revealLetter],
   );
 
   // refine 模式：把目前 reply + 修改方向送回 callable，產出修訂版回覆
@@ -452,7 +300,7 @@ export function ReplyGeneratorForm() {
         toast({
           variant: "destructive",
           title: "請先完成人機驗證",
-          description: "重新調整也需要過驗證。等下方驗證綠色「成功！」再點。",
+          description: "調整回覆也需要驗證，等驗證框出現綠色「成功！」再按",
         });
         return;
       }
@@ -462,7 +310,7 @@ export function ReplyGeneratorForm() {
       startTransition(async () => {
         const result = await generateReply({
           scenario: formData.scenario,
-          parentMessage: wrapWithInstructions(formData.parentMessage, length, toneVal),
+          parentMessage: wrapWithInstructions(formData.parentMessage, length, tone),
           turnstileToken,
           refineInstruction: instruction,
           previousReply: generatedReply,
@@ -478,7 +326,7 @@ export function ReplyGeneratorForm() {
         setTurnstileToken("");
       });
     },
-    [generatedReply, authUser, remindLogin, turnstileToken, form, toast, length, toneVal],
+    [generatedReply, authUser, remindLogin, turnstileToken, form, toast, length, tone],
   );
 
   const handleResetForm = useCallback(() => {
@@ -497,8 +345,8 @@ export function ReplyGeneratorForm() {
     setUploadedImage(null);
     turnstileRef.current?.reset();
     toast({
-      title: "已重設",
-      description: "表單已清空（保留進階情境設定），可開始新的回覆草稿。",
+      title: "已清空",
+      description: "學校、老師和年級有留著，可以寫下一則了",
     });
   }, [form, toast]);
 
@@ -510,8 +358,8 @@ export function ReplyGeneratorForm() {
       studentGrade: v.studentGrade?.trim() || undefined,
     });
     toast({
-      title: "預設已儲存",
-      description: "下次打開網站會自動帶入學校／老師／年級。",
+      title: "已記住",
+      description: "下次打開會自動帶入學校、老師和年級",
       variant: "success",
     });
   }, [form, saveDefaults, toast]);
@@ -519,8 +367,8 @@ export function ReplyGeneratorForm() {
   const handleClearDefaults = useCallback(() => {
     clearDefaults();
     toast({
-      title: "預設已清除",
-      description: "下次打開不會自動帶入。當前表單值不變。",
+      title: "已清除",
+      description: "下次打開不會自動帶入，現在填的內容還在",
     });
   }, [clearDefaults, toast]);
 
@@ -534,10 +382,11 @@ export function ReplyGeneratorForm() {
     (data: FormSchemaType) => {
       setGeneratedReply(undefined);
       setState({});
+      revealLetter();
       startTransition(async () => {
         const result = await generateReply({
           scenario: data.scenario,
-          parentMessage: wrapWithInstructions(data.parentMessage, length, toneVal),
+          parentMessage: wrapWithInstructions(data.parentMessage, length, tone),
           turnstileToken,
           schoolName: data.schoolName || undefined,
           teacherName: data.teacherName || undefined,
@@ -551,7 +400,7 @@ export function ReplyGeneratorForm() {
         setTurnstileToken("");
       });
     },
-    [turnstileToken, uploadedImage, length, toneVal],
+    [turnstileToken, uploadedImage, length, tone, revealLetter],
   );
 
   const handleSubmit = (data: FormSchemaType) => {
@@ -561,14 +410,14 @@ export function ReplyGeneratorForm() {
     if (!msg && !hasImage) {
       form.setError("parentMessage", {
         type: "manual",
-        message: "請貼上家長訊息、簡述情況，或上傳一張對話截圖。",
+        message: "貼上家長訊息、寫一下狀況，或附一張對話截圖",
       });
       return;
     }
     if (!hasImage && msg.length < 5) {
       form.setError("parentMessage", {
         type: "manual",
-        message: "若沒附截圖，訊息至少需 5 個字元。",
+        message: "沒有附截圖的話，至少寫 5 個字",
       });
       return;
     }
@@ -582,7 +431,7 @@ export function ReplyGeneratorForm() {
       toast({
         variant: "destructive",
         title: "請先完成人機驗證",
-        description: "請等待右側「我不是機器人」驗證完成後再送出。",
+        description: "等按鈕下方的驗證框出現綠色「成功！」再按",
       });
       return;
     }
@@ -609,311 +458,244 @@ export function ReplyGeneratorForm() {
     setPiiDialog({ open: false, warnings: [], pendingData: null });
   }, []);
 
-  // 步驟提示文字 — 有訊息或截圖任一即可進入第 2 步
-  const parentMsgValue = form.watch("parentMessage") ?? "";
-  const hasInput = parentMsgValue.trim().length > 0 || !!uploadedImage;
-  const stepText = !hasInput
-    ? "1️⃣ 貼上訊息或上傳截圖"
-    : !generatedReply && !isPending
-      ? "2️⃣ 點擊產生"
-      : isPending
-        ? "✨ 正在思考…"
-        : "✅ 回覆完成";
+  const scenarioValue = form.watch("scenario") ?? "";
+  const quotaUsedUp = remainingToday === 0 || !!state?.quotaExceeded;
+  const needsLogin = !authLoading && !authUser;
 
   return (
-    <div className="app-shell grid lg:grid-cols-2 gap-5 lg:gap-8 items-start animate-fade-up">
-      {/* === 左欄：輸入工作區 === */}
-      <div className="min-w-0">
-      <AuthStatusBar
-        user={authUser}
-        loading={authLoading}
-        signingIn={signingIn}
-        onSignIn={() => void handleSignIn()}
-        onSignOut={() => void handleSignOut()}
-      />
-      {(remainingToday === 0 || state?.quotaExceeded) && (
-        <GeminiSkillBanner limit={DAILY_LIMIT} className="mb-4" />
-      )}
-      <Card className="panel overflow-hidden">
-        <CardHeader className="relative p-4 sm:p-5 border-b border-border/70">
-          {/* 對話草稿區 + 步驟 pill — 左側「回」徽章 + 副標、右側 step pill / HistoryPanel 入口 */}
-          <div className="relative flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-lg">
-                1
-              </div>
-              <div>
-                <CardTitle className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
-                  輸入家長的話
-                </CardTitle>
-                <CardDescription className="text-sm text-muted-foreground mt-0.5">
-                  選情境、貼訊息，按下產生
-                </CardDescription>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="da-step-pill">{stepText}</span>
-              {historyHydrated && (
-                <div className="lg:hidden">
-                  <HistoryPanel
-                    items={historyItems}
-                    max={historyMax}
-                    onApply={handleApplyHistory}
-                    onRemove={removeHistory}
-                    onClear={clearHistory}
-                    onCopy={(text) => void copyToClipboard(text)}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-5">
+    <>
+      <LakeScene />
+      <div className="shell relative">
+        <header className="topbar">
+          <p className="flex items-center gap-3 font-letter text-xl font-bold text-foreground sm:text-2xl">
+            <BrandMark className="h-10 w-10 shrink-0" />
+            教師回覆小幫手
+          </p>
+          <AuthChip
+            user={authUser}
+            loading={authLoading}
+            signingIn={signingIn}
+            remaining={remainingToday}
+            onSignIn={() => void handleSignIn()}
+            onSignOut={() => void handleSignOut()}
+          />
+        </header>
+
+        <Welcome />
+
+        <div className="workbench">
+          {/* === 書桌：左半貼訊息、右半選狀況 === */}
           <Form {...form}>
             <form
-              className="space-y-6"
+              className="desk"
               onSubmit={(e) => {
                 e.preventDefault();
                 form.handleSubmit(handleSubmit)();
               }}
             >
-              <FormField
-                control={form.control}
-                name="scenario"
-                render={({ field }) => {
-                  const idx = SCENARIOS.findIndex((s) => s.value === field.value);
-                  const selectedScenario = idx !== -1 ? SCENARIOS[idx] : null;
-                  const triggerCls = selectedScenario
-                    ? "w-full font-semibold border-primary/40 bg-secondary/60"
-                    : "w-full bg-background";
-                  return (
-                    <FormItem>
-                      <FormLabel className="field-label">
-                        <span className="field-num">A</span>
-                        選擇情境
-                      </FormLabel>
-                      <Select
-                        open={isScenarioSelectOpen}
-                        onOpenChange={setIsScenarioSelectOpen}
-                        onValueChange={field.onChange}
-                        value={field.value || undefined}
-                      >
-                        <FormControl>
-                          <SelectTrigger
-                            className={triggerCls}
-                            style={
-                              selectedScenario
-                                ? { color: selectedScenario.color }
-                                : undefined
-                            }
+              <div className="desk-side">
+                <FormField
+                  control={form.control}
+                  name="parentMessage"
+                  render={({ field }) => {
+                    const len = field.value?.length ?? 0;
+                    const hasImage = !!uploadedImage;
+                    const hint =
+                      len > 1500
+                        ? { text: `${len} 個字，比較長，會多等一下`, tone: "warn" as const }
+                        : hasImage
+                          ? { text: "有截圖了，文字可以不填", tone: "good" as const }
+                          : len === 0
+                            ? {
+                                text: "寫上時間和現場狀況會更貼近，孩子姓名用「孩子」代替就好",
+                                tone: "muted" as const,
+                              }
+                            : len < 5
+                              ? { text: "再多寫一點，至少 5 個字", tone: "warn" as const }
+                              : { text: `${len} 個字，可以了`, tone: "good" as const };
+                    return (
+                      <FormItem className="flex flex-1 flex-col space-y-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <FormLabel className="section-title">家長說了什麼</FormLabel>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={handleResetForm}
+                            className="auth-out text-base"
                           >
-                            {selectedScenario ? (
-                              <span className="flex items-center gap-2">
-                                <span
-                                  className="inline-flex items-center justify-center rounded-md text-base"
-                                  style={{
-                                    width: 24,
-                                    height: 24,
-                                    background: selectedScenario.color + "22",
-                                    color: selectedScenario.color,
-                                  }}
-                                >
-                                  {selectedScenario.icon}
-                                </span>
-                                {selectedScenario.label}
-                              </span>
-                            ) : (
-                              <SelectValue placeholder="選擇一個常見情況" />
-                            )}
-                          </SelectTrigger>
+                            <RotateCcw className="h-4 w-4" aria-hidden />
+                            清空
+                          </button>
+                        </div>
+                        <FormControl>
+                          <Textarea
+                            placeholder={
+                              hasImage
+                                ? "想補充的再寫就好"
+                                : "把家長的訊息貼在這裡，或用自己的話說說發生什麼事"
+                            }
+                            {...field}
+                            className="message-box"
+                          />
                         </FormControl>
-                        <SelectContent className="bg-popover/95 backdrop-blur-sm border-border/70 shadow-xl rounded-xl">
-                          {SCENARIOS.map((s) => (
-                            <SelectItem
-                              key={s.value}
-                              value={s.value}
-                              className="p-2 rounded-md my-0.5 mx-1 hover:bg-secondary/70 focus:bg-secondary data-[state=checked]:bg-secondary font-medium cursor-pointer"
-                              style={{ color: s.color }}
-                            >
-                              <span className="flex items-center gap-2">
-                                <span
-                                  className="inline-flex items-center justify-center rounded-md text-base"
-                                  style={{
-                                    width: 24,
-                                    height: 24,
-                                    background: s.color + "22",
-                                    color: s.color,
-                                  }}
-                                >
-                                  {s.icon}
-                                </span>
-                                {s.label}
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormDescription>
-                        選擇最符合家長訊息的情境，有助於小幫手提供更精準的回覆建議。
-                      </FormDescription>
-                      <FormMessage />
+                        <FormDescription className="hint" data-tone={hint.tone}>
+                          {hint.text}
+                        </FormDescription>
+                        <FormMessage className="text-base" />
+                      </FormItem>
+                    );
+                  }}
+                />
+
+                <ImageUpload
+                  value={uploadedImage}
+                  onChange={setUploadedImage}
+                  disabled={isPending}
+                />
+
+                <AdvancedSettings
+                  form={form}
+                  onSaveDefaults={handleSaveDefaults}
+                  onClearDefaults={handleClearDefaults}
+                  hasDefaults={hasSavedDefaults}
+                />
+              </div>
+
+              <div className="desk-side">
+                <FormField
+                  control={form.control}
+                  name="scenario"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <h2 id="scenario-title" className="section-title">
+                        這是哪一種狀況
+                      </h2>
+                      <ScenarioPicker
+                        value={field.value ?? ""}
+                        onChange={(v) => {
+                          field.onChange(v);
+                          form.clearErrors("scenario");
+                        }}
+                        labelledBy="scenario-title"
+                        disabled={isPending}
+                      />
+                      <FormMessage className="text-base" />
                     </FormItem>
-                  );
-                }}
-              />
+                  )}
+                />
 
-              <AdvancedSettings
-                form={form}
-                onSaveDefaults={handleSaveDefaults}
-                onClearDefaults={handleClearDefaults}
-                hasDefaults={hasSavedDefaults}
-              />
+                <ToneAndLength
+                  length={length}
+                  onLengthChange={setLength}
+                  tone={tone}
+                  onToneChange={setTone}
+                />
 
-              <FormField
-                control={form.control}
-                name="parentMessage"
-                render={({ field }) => {
-                  const len = field.value?.length ?? 0;
-                  const hasImage = !!uploadedImage;
-                  // hint 邏輯：
-                  // - 有圖片：訊息為非必填（綠色），有訊息時仍提示字數
-                  // - 沒圖片：原規則（≥5 字才能送）
-                  const hint = hasImage
-                    ? len === 0
-                      ? { text: "📷 已附截圖，AI 會直接讀圖，文字非必填 ✓", tone: "good" as const }
-                      : len > 1500
-                        ? { text: `${len} 字元 — 訊息較長，AI 處理時間可能延長`, tone: "warn" as const }
-                        : { text: `${len} 字元 — 連同截圖一起送 ✓`, tone: "good" as const }
-                    : len === 0
-                      ? { text: "您提供的上下文越多，小幫手的建議就會越好。", tone: "muted" as const }
-                      : len < 5
-                        ? { text: `${len} 字元 — 至少需要 5 個字元（或改附截圖）`, tone: "warn" as const }
-                        : len > 1500
-                          ? { text: `${len} 字元 — 訊息較長，AI 處理時間可能延長`, tone: "warn" as const }
-                          : { text: `${len} 字元 — 可送出 ✓`, tone: "good" as const };
-                  const toneCls =
-                    hint.tone === "good"
-                      ? "text-emerald-600 dark:text-emerald-400 font-medium"
-                      : hint.tone === "warn"
-                        ? "text-amber-600 dark:text-amber-400"
-                        : "text-muted-foreground";
-                  return (
-                    <FormItem>
-                      <FormLabel className="field-label">
-                        <span className="field-num">B</span>
-                        家長訊息 / 陳述狀況
-                        {hasImage && (
-                          <span className="ml-1 text-xs font-semibold text-muted-foreground">
-                            （已附截圖・可不填）
-                          </span>
-                        )}
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder={
-                            hasImage
-                              ? "已附截圖，AI 會直接讀圖。如有額外想補充的細節再填這裡（選填）..."
-                              : "在此貼上家長的訊息，或簡要描述情況..."
-                          }
-                          rows={8}
-                          {...field}
-                          className="mt-1 block w-full rounded-lg p-3 sm:p-4 text-base leading-relaxed bg-input text-foreground focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted-foreground min-h-[11rem]"
-                        />
-                      </FormControl>
-                      <FormDescription className={toneCls}>
-                        {hint.text}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  );
-                }}
-              />
-
-              {/* Direction A 工具列：回覆長度 + 語氣調整 */}
-              <ToneAndLengthToolbar
-                length={length}
-                onLengthChange={setLength}
-                toneVal={toneVal}
-                onToneChange={setToneVal}
-              />
-
-              <ImageUpload
-                value={uploadedImage}
-                onChange={setUploadedImage}
-                disabled={isPending}
-              />
-
-              <div className="space-y-3">
-                {/* Cloudflare Turnstile：保護 Gemini API quota 不被腳本攻擊耗用 */}
-                {TURNSTILE_SITE_KEY && (
-                  <div className="flex flex-col items-center gap-1">
-                    <TurnstileWidget
-                      ref={turnstileRef}
-                      siteKey={TURNSTILE_SITE_KEY}
-                      onVerify={(token) => setTurnstileToken(token)}
-                      onExpire={() => setTurnstileToken("")}
-                      onError={() => setTurnstileToken("")}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      由 Cloudflare Turnstile 驗證您不是機器人，無感且不需點選圖片。
-                    </p>
-                  </div>
-                )}
-
-                {isPending && !generatedReply && progress > 0 && (
-                  <Progress value={progress} className="w-full h-3" />
-                )}
-                {!authLoading && !authUser && (
-                  <p className="text-center text-sm sm:text-base font-semibold text-primary">
-                    🔐 請先用 Google 帳號登入，才能產生回覆建議
-                  </p>
-                )}
-                <div className="space-y-1 text-center text-xs sm:text-sm text-muted-foreground">
-                  <p>
-                    使用規則：每人每天 {DAILY_LIMIT} 次（產生回覆與 4 個調整按鈕各算 1 次，台北時間午夜重置）
-                    {authUser && remainingToday !== null && (
-                      <span className="ml-1 font-semibold text-foreground">・今日剩餘 {remainingToday} 次</span>
-                    )}
-                  </p>
-                  <p>
-                    ✨ 每日 {DAILY_LIMIT} 次用完還想繼續寫？
-                    <a
-                      href={GEMINI_SKILL_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-1 font-semibold text-primary underline decoration-dotted underline-offset-4 hover:text-primary/80"
-                    >
-                      下載 Gemini 技能（SKILL.md）改用自己免費額度 ↗
-                    </a>
-                  </p>
-                </div>
-                <CardFooter className="flex flex-col sm:flex-row justify-center items-center gap-3 p-0 pt-2">
-                  {!authLoading && !authUser ? (
+                <div className="send">
+                  {needsLogin ? (
                     <GoogleSignInButton
                       size="lg"
                       onClick={() => void handleSignIn()}
                       signingIn={signingIn}
-                      className="w-full sm:w-auto"
                     />
                   ) : (
-                    <SubmitButton isPending={isPending} disabled={authLoading} />
+                    <Button
+                      type="submit"
+                      disabled={isPending || authLoading}
+                      className="btn-sun"
+                    >
+                      {isPending ? (
+                        <Loader2 className="animate-spin" aria-hidden />
+                      ) : (
+                        <Feather aria-hidden />
+                      )}
+                      {isPending ? "正在寫" : "幫我寫回覆"}
+                    </Button>
                   )}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isPending}
-                    onClick={handleResetForm}
-                    className="w-full sm:w-auto active:scale-[0.98]"
-                  >
-                    <RefreshCw className="mr-2 h-4 w-4" />
-                    重設表單
-                  </Button>
-                </CardFooter>
+
+                  {/* Cloudflare Turnstile：保護 Gemini API quota 不被腳本攻擊耗用；登入後才需要 */}
+                  {TURNSTILE_SITE_KEY && authUser && (
+                    <TurnstileWidget
+                      ref={turnstileRef}
+                      siteKey={TURNSTILE_SITE_KEY}
+                      theme="light"
+                      onVerify={(token) => setTurnstileToken(token)}
+                      onExpire={() => setTurnstileToken("")}
+                      onError={() => setTurnstileToken("")}
+                    />
+                  )}
+
+                  <p className="text-base leading-relaxed text-muted-foreground">
+                    {needsLogin
+                      ? "登入後就能寫回覆，任何 Google 帳號都可以，不會讀取你的信件或檔案"
+                      : `每人每天可以寫 ${DAILY_LIMIT} 次，調整回覆也算 1 次，半夜 12 點重新計算`}
+                    <a
+                      href={GEMINI_SKILL_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 block w-fit font-semibold text-primary underline decoration-1 underline-offset-4"
+                    >
+                      想寫更多，裝到自己的 Gemini
+                    </a>
+                  </p>
+                </div>
               </div>
             </form>
           </Form>
-        </CardContent>
-      </Card>
+
+          {/* === 信紙：小紙條 → 等待 → 寫好的回覆 === */}
+          <section ref={letterRef} className="letter" aria-labelledby="letter-title">
+            <h2 id="letter-title" className="section-title">
+              {generatedReply ? "寫好的回覆" : "回覆信紙"}
+            </h2>
+
+            {state?.error && !state.fieldErrors && !isPending && (
+              <Alert variant="destructive" className="bg-white">
+                <AlertTriangle className="h-5 w-5" />
+                <AlertTitle className="text-base">
+                  {state.quotaExceeded ? "今天的次數用完了" : "這次沒有寫成功"}
+                </AlertTitle>
+                <AlertDescription className="text-base">{state.error}</AlertDescription>
+              </Alert>
+            )}
+            {quotaUsedUp && !isPending && <GeminiSkillBanner limit={DAILY_LIMIT} />}
+
+            {generatedReply ? (
+              <GeneratedReplyCard
+                reply={generatedReply}
+                onCopy={handleCopyReply}
+                onRefine={handleRefine}
+                isRefining={isPending}
+                refineDisabled={!turnstileToken || !authUser}
+                loginRequired={needsLogin}
+                onLogin={() => void handleSignIn()}
+                signingIn={signingIn}
+              />
+            ) : isPending ? (
+              <LoadingCard progress={progress} />
+            ) : (
+              <TeacherNote scenario={scenarioValue} />
+            )}
+          </section>
+        </div>
+
+        {historyHydrated && (
+          <HistoryShelf
+            items={historyItems}
+            onApply={handleApplyHistory}
+            action={
+              <HistoryPanel
+                items={historyItems}
+                max={historyMax}
+                onApply={handleApplyHistory}
+                onRemove={removeHistory}
+                onClear={clearHistory}
+                onCopy={(text) => void copyToClipboard(text)}
+              />
+            }
+          />
+        )}
+      </div>
 
       {/* PII 個資警示 Dialog */}
       <AlertDialog
@@ -924,18 +706,18 @@ export function ReplyGeneratorForm() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+            <AlertDialogTitle className="flex items-center gap-2 text-accent">
               <AlertTriangle className="h-5 w-5" />
-              偵測到敏感個資
+              裡面好像有個資
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-left">
-                <p>您的訊息中包含以下個資，建議移除後再送出，避免不必要外流：</p>
+                <p>訊息裡有下面這些個資，建議拿掉再送出：</p>
                 <ul className="space-y-1.5">
                   {piiDialog.warnings.map((w) => (
                     <li
                       key={w.type}
-                      className="text-sm bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded px-3 py-2"
+                      className="rounded-lg bg-muted px-3 py-2 text-base"
                     >
                       <span className="font-semibold">{w.type}</span>
                       <span className="ml-2 text-muted-foreground">
@@ -944,81 +726,25 @@ export function ReplyGeneratorForm() {
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-muted-foreground">
-                  AI 處理過程會把訊息傳到 Google Gemini，個資也會被傳送。
-                  如果這些資訊對 AI 產生回覆並非必要，建議先移除。
+                <p className="text-sm text-muted-foreground">
+                  訊息會送到 Google Gemini 處理，個資也會一起送出，寫回覆用不到的話先拿掉比較安心
                 </p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handlePiiCancel}>
-              取消，回去修改
+              回去修改
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handlePiiConfirm}
-              className="bg-amber-600 hover:bg-amber-700"
+              className="bg-primary hover:bg-primary/90"
             >
-              我已確認，繼續送出
+              確認過了，繼續送出
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      </div>
-      {/* === 右欄：回覆結果 + 最近回覆 === */}
-      <div className="min-w-0 space-y-5 lg:space-y-6">
-        <div className="flex items-center gap-3 px-1">
-          <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground font-bold text-lg">
-            2
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">小幫手的回覆</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">可直接複製，或用下方按鈕微調</p>
-          </div>
-        </div>
-      {isPending && !generatedReply && <LoadingCard />}
-
-      {state?.error && !state.fieldErrors && !isPending && (
-        <div className="space-y-3">
-          <Alert variant="destructive">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>{state.quotaExceeded ? "今天的次數已用完" : "錯誤"}</AlertTitle>
-            <AlertDescription>{state.error}</AlertDescription>
-          </Alert>
-          {state.quotaExceeded && <GeminiSkillBanner limit={DAILY_LIMIT} />}
-        </div>
-      )}
-
-      {generatedReply && (
-        <GeneratedReplyCard
-          ref={replyCardRef}
-          reply={generatedReply}
-          onCopy={handleCopyReply}
-          onRefine={handleRefine}
-          isRefining={isPending}
-          refineDisabled={!turnstileToken || !authUser}
-          loginRequired={!authLoading && !authUser}
-          onLogin={() => void handleSignIn()}
-          signingIn={signingIn}
-        />
-      )}
-
-        {!generatedReply && !isPending && !state?.error && (
-          <div className="empty-pane">
-            <p className="text-base font-semibold text-foreground">回覆會出現在這裡</p>
-            <ol className="mt-3 space-y-2 text-sm text-muted-foreground text-left list-decimal list-inside">
-              <li>左邊選一個最接近的情境</li>
-              <li>貼上家長的訊息，或附上對話截圖</li>
-              <li>按「產生回覆建議」，約 10 秒內完成</li>
-            </ol>
-          </div>
-        )}
-        {historyHydrated && (
-          <div className="hidden lg:block">
-            <SideHistory items={historyItems} onApply={handleApplyHistory} />
-          </div>
-        )}
-      </div>
-    </div>
+    </>
   );
 }

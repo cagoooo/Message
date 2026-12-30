@@ -1,7 +1,7 @@
 "use client";
 
 import type { User } from "firebase/auth";
-import { Loader2, LogOut, ShieldCheck } from "lucide-react";
+import { Loader2, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +36,8 @@ export function GoogleSignInButton({
       onClick={onClick}
       disabled={signingIn}
       className={cn(
-        "rounded-full bg-white text-slate-800 border-slate-300 hover:bg-slate-50 hover:text-slate-900 shadow-sm font-semibold dark:bg-white dark:text-slate-800",
-        size === "lg" && "px-7 py-6 text-base",
+        "h-12 rounded-full border-foreground/25 bg-white px-5 text-base font-semibold text-foreground hover:bg-secondary",
+        size === "lg" && "h-14 px-7 text-lg",
         className,
       )}
     >
@@ -46,100 +46,80 @@ export function GoogleSignInButton({
       ) : (
         <GoogleG className="mr-2 h-5 w-5" />
       )}
-      {signingIn ? "登入中…" : "使用 Google 帳號登入"}
+      {signingIn ? "登入中" : "使用 Google 帳號登入"}
     </Button>
   );
 }
 
 /**
- * 對話卡上方的登入狀態列：
- * - 未登入：提示「請先用 Google 帳號登入」+ 登入按鈕
- * - 已登入：顯示登入者名稱與「登出」
+ * 頁首右上角的登入狀態：
+ * - 未登入：小小的「登入」按鈕（完整說明放在表單的送出區）
+ * - 已登入：頭像、名字、今天還能寫幾次、登出
  */
-export function AuthStatusBar({
+export function AuthChip({
   user,
   loading,
   signingIn,
+  remaining,
   onSignIn,
   onSignOut,
 }: {
   user: User | null;
   loading: boolean;
   signingIn: boolean;
+  /** 今天剩餘次數；還不知道時是 null */
+  remaining: number | null;
   onSignIn: () => void;
   onSignOut: () => void;
 }) {
   if (loading) {
     return (
-      <div className="mb-4 flex items-center gap-2 rounded-2xl border border-border/70 bg-card/80 px-4 py-3 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        確認登入狀態中…
-      </div>
+      <span className="auth-chip" role="status">
+        <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+        <span className="sr-only">確認登入狀態中</span>
+      </span>
     );
   }
 
   if (!user) {
     return (
-      <div
-        role="status"
-        className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-primary/40 bg-card px-4 py-4 sm:px-5"
-      >
-        <div className="flex items-start gap-3 min-w-0">
-          <ShieldCheck className="h-6 w-6 shrink-0 text-primary mt-0.5" />
-          <div className="min-w-0">
-            <p className="text-base sm:text-lg font-bold text-foreground">
-              請先用 Google 帳號登入
-            </p>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              登入後才能使用 AI 產生與調整家長回覆。任何 Google 帳號都可以，不會讀取您的信件或檔案。
-            </p>
-          </div>
-        </div>
-        <GoogleSignInButton
-          onClick={onSignIn}
-          signingIn={signingIn}
-          className="w-full sm:w-auto shrink-0"
-        />
-      </div>
+      <button type="button" className="auth-chip" onClick={onSignIn} disabled={signingIn}>
+        {signingIn ? (
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+        ) : (
+          <GoogleG className="h-5 w-5" />
+        )}
+        {signingIn ? "登入中" : "登入"}
+      </button>
     );
   }
 
   const name = user.displayName || user.email || "Google 使用者";
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300/70 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-800 px-4 py-2.5">
-      <div className="flex items-center gap-3 min-w-0">
-        {user.photoURL ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={user.photoURL}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="h-9 w-9 rounded-full border border-white shadow-sm shrink-0"
-          />
-        ) : (
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-            {name.slice(0, 1)}
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="text-base sm:text-lg font-bold text-foreground truncate">
-            已登入：{name}
-          </p>
-          {user.email && user.displayName && (
-            <p className="text-sm font-medium text-muted-foreground truncate">{user.email}</p>
-          )}
-        </div>
-      </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onSignOut}
-        className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-      >
-        <LogOut className="mr-1.5 h-4 w-4" />
-        登出
-      </Button>
+    <div className="auth-chip" title={user.email ?? undefined}>
+      {user.photoURL ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={user.photoURL}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="h-8 w-8 shrink-0 rounded-full"
+        />
+      ) : (
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
+          {name.slice(0, 1)}
+        </span>
+      )}
+      <span className="hidden min-w-0 max-w-[10rem] truncate sm:inline">{name}</span>
+      {remaining !== null && (
+        <span className="whitespace-nowrap font-normal text-muted-foreground">
+          今天還有 {remaining} 次
+        </span>
+      )}
+      <button type="button" onClick={onSignOut} className="auth-out" aria-label="登出">
+        <LogOut className="h-4 w-4" aria-hidden />
+        <span className="hidden md:inline">登出</span>
+      </button>
     </div>
   );
 }

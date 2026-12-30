@@ -1,14 +1,16 @@
 # 🎓 教師回應訊息建議小幫手
 
 > 為親師溝通提供 AI 輔助回覆建議的 Web App
-> **設計：桃園市石門國小資訊組 [阿凱老師](https://www.smes.tyc.edu.tw/)**
+> **設計：桃園市石門國小資訊組 [阿凱老師](https://cagoooo.github.io/Akai/)**
 
 [![Deploy Status](https://github.com/cagoooo/Message/actions/workflows/deploy.yml/badge.svg)](https://github.com/cagoooo/Message/actions/workflows/deploy.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-15.2-black?logo=next.js)
 ![Firebase](https://img.shields.io/badge/Firebase-Functions-orange?logo=firebase)
 ![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-blue?logo=google)
 
-> 📌 **目前版本：v1.0.2**（版本管理自 2026-09-06 起，依據 `package.json`）
+> 📌 **目前版本：v1.1.0**（版本管理自 2026-09-06 起，依據 `package.json`）
+>
+> v1.1.0（2026-12-30）：全站版面重新設計：電腦版三欄滿版、字級放大、湖光山色主題、可跟著太陽呼吸 30 秒、手機與平板排版重做
 >
 > v1.0.2（2026-11-19）：AI 每人每天次數由 5 次下修為 3 次（台北時間午夜重置）
 >
@@ -28,7 +30,7 @@
 
 1. **選擇情境**（孩童受傷、嚴重衝突、家長正面回饋等 12 種）
 2. **貼上家長訊息**
-3. **點「產生回覆建議」** → AI 用繁中產生 Markdown 格式回覆 → 一鍵複製
+3. **點「幫我寫回覆」** → AI 用繁中產生 Markdown 格式回覆 → 一鍵複製
 
 ---
 
@@ -169,7 +171,7 @@ firebase deploy --only functions \
 
 © 2025 桃園市石門國小資訊組
 
-**Made with ❤️ by [阿凱老師](https://www.smes.tyc.edu.tw/)**
+**Made with ❤️ by [阿凱老師](https://cagoooo.github.io/Akai/)**
 
 ---
 

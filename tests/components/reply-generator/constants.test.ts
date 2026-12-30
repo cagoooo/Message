@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   SCENARIOS,
-  OPTION_COLORS,
   getScenarioLabel,
 } from "@/components/reply-generator/constants";
 
@@ -20,18 +19,6 @@ describe("SCENARIOS", () => {
   it("value 唯一", () => {
     const values = SCENARIOS.map((s) => s.value);
     expect(new Set(values).size).toBe(values.length);
-  });
-});
-
-describe("OPTION_COLORS", () => {
-  it("至少有與 SCENARIOS 等量的顏色", () => {
-    expect(OPTION_COLORS.length).toBeGreaterThanOrEqual(SCENARIOS.length);
-  });
-
-  it("每個顏色都是 Tailwind text-* class", () => {
-    for (const c of OPTION_COLORS) {
-      expect(c).toMatch(/^text-[a-z]+-\d+$/);
-    }
   });
 });
 

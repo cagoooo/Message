@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, X, Loader2 } from "lucide-react";
+import { ImagePlus, X, Loader2 } from "lucide-react";
 import {
   processImage,
   formatBytes,
@@ -31,7 +31,7 @@ export function ImageUpload({ value, onChange, disabled }: ImageUploadProps) {
       const processed = await processImage(file);
       onChange(processed);
       toast({
-        title: "已附加截圖",
+        title: "截圖附好了",
         description: `原始 ${formatBytes(processed.originalSizeBytes)} → 壓縮後 ${formatBytes(processed.sizeBytes)}（${processed.width}×${processed.height}）`,
         variant: "success",
       });
@@ -51,44 +51,36 @@ export function ImageUpload({ value, onChange, disabled }: ImageUploadProps) {
 
   if (value) {
     return (
-      <div className="rounded-lg border border-border bg-muted/20 p-3 space-y-2">
-        <div className="flex items-start gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={value.dataUrl}
-            alt="已上傳的對話截圖"
-            className="max-h-32 max-w-[180px] rounded border border-border shadow-sm"
-          />
-          <div className="flex-1 min-w-0 space-y-1">
-            <p className="text-xs font-medium text-foreground">已附加截圖</p>
-            <p className="text-xs text-muted-foreground">
-              {value.width} × {value.height}
-              <span className="mx-1">·</span>
-              {formatBytes(value.sizeBytes)}
-            </p>
-            <p className="text-xs text-muted-foreground/80">
-              送出時 AI 會直接讀圖辨識內容。
-            </p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => onChange(null)}
-            disabled={disabled}
-            className="h-7 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
-            aria-label="移除截圖"
-          >
-            <X className="h-3.5 w-3.5 mr-1" />
-            移除
-          </Button>
+      <div className="flex items-center gap-4 rounded-2xl bg-muted p-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={value.dataUrl}
+          alt="已附上的對話截圖"
+          className="max-h-28 max-w-[9rem] rounded-lg border border-border"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold text-foreground">截圖附好了</p>
+          <p className="text-sm text-muted-foreground">
+            小幫手會直接看圖，大小 {formatBytes(value.sizeBytes)}
+          </p>
         </div>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => onChange(null)}
+          disabled={disabled}
+          className="h-11 shrink-0 text-base"
+          aria-label="移除截圖"
+        >
+          <X aria-hidden />
+          移除
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <input
         ref={inputRef}
         type="file"
@@ -100,27 +92,14 @@ export function ImageUpload({ value, onChange, disabled }: ImageUploadProps) {
       <Button
         type="button"
         variant="outline"
-        size="sm"
         onClick={handlePick}
         disabled={disabled || processing}
-        className="gap-1.5 transition-transform hover:scale-105 active:scale-100"
+        className="btn-quiet"
       >
-        {processing ? (
-          <>
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            處理中...
-          </>
-        ) : (
-          <>
-            <Camera className="h-3.5 w-3.5" />
-            上傳對話截圖（選填）
-          </>
-        )}
+        {processing ? <Loader2 className="animate-spin" aria-hidden /> : <ImagePlus aria-hidden />}
+        {processing ? "處理中" : "附上對話截圖"}
       </Button>
-      <p className="text-xs text-muted-foreground">
-        可附 LINE / 簡訊截圖，AI 會自動讀圖辨識文字。
-        支援 JPG / PNG / WebP，最大 10 MB。
-      </p>
+      <p className="text-sm text-muted-foreground">JPG、PNG、WebP 都可以，最大 10 MB</p>
     </div>
   );
 }

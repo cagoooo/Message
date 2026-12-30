@@ -4,11 +4,12 @@ import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FloatingAdButton } from '@/components/FloatingAdButton';
-import { SupportBoba } from '@/components/SupportBoba';
+import { SiteFooter } from '@/components/SiteFooter';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { AdminAccessButton } from '@/components/AdminAccessButton';
 import { INAPP_BROWSER_ESCAPE_SCRIPT } from '@/lib/inapp-browser-escape';
+import { SKY_SCRIPT } from '@/lib/day-phase';
 
 const siteTitle = "教師回覆小幫手 Pro版";
 const siteDescription = "為親師溝通提供同理心 AI 回覆建議，含 12 種情境、語氣與長度自訂、PWA 離線、OCR 識圖。";
@@ -49,7 +50,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: `${basePath}/favicon.ico`, sizes: "any" },
+      { url: `${basePath}/favicon.svg`, type: "image/svg+xml" },
+      { url: `${basePath}/favicon.ico`, sizes: "48x48" },
       { url: `${basePath}/icon-192.png`, sizes: "192x192", type: "image/png" },
       { url: `${basePath}/icon-512.png`, sizes: "512x512", type: "image/png" },
     ],
@@ -91,8 +93,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#6b4ed4", // Direction A 主色
-  colorScheme: "light dark",
+  themeColor: "#d9ebee", // 頁首天空的顏色
+  // 本站只有淺色版；寫 "light dark" 會讓深色系統的捲軸與人機驗證變成黑色
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
@@ -131,11 +134,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-Hant" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html
+      lang="zh-Hant"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      // SKY_SCRIPT 會在畫面出現前補上 data-sky，屬於預期中的差異
+      suppressHydrationWarning
+    >
       <head>
         <script
           // 安全：固定字串常數，沒有外來輸入；要在登入程式之前跑，所以放 head 最前面
           dangerouslySetInnerHTML={{ __html: INAPP_BROWSER_ESCAPE_SCRIPT }}
+        />
+        <script
+          // 安全：固定字串常數；先決定天色，避免畫面出現後才變色
+          dangerouslySetInnerHTML={{ __html: SKY_SCRIPT }}
+        />
+        {/* 霞鶩文楷：只用在標題與信紙。中文字型已依常用字切片，瀏覽器只下載用到的部分 */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap"
         />
         <script
           type="application/ld+json"
@@ -150,36 +169,7 @@ export default function RootLayout({
         <ServiceWorkerRegister />
         <InstallPrompt />
         <AdminAccessButton />
-        <footer className="relative mt-12 sm:mt-16">
-          {/* Direction A 配色 footer：dashed 頂線 + 漸層底 + 雙色點裝飾 + 副標 */}
-          <div className="absolute inset-x-0 top-0 h-px bg-[repeating-linear-gradient(90deg,hsl(var(--border))_0_8px,transparent_8px_16px)]" />
-          <div className="bg-secondary/50">
-            <div className="mx-auto max-w-5xl px-6 pt-8 pb-20 sm:pt-10 sm:pb-16 text-center">
-              {/* 主品牌行：心形 + 學校 + 老師 */}
-              <p className="inline-flex items-center justify-center flex-wrap gap-x-1.5 gap-y-1 text-sm font-medium text-muted-foreground">
-                <span className="text-muted-foreground/80">© {new Date().getFullYear()}</span>
-                <span aria-hidden className="inline-block w-1 h-1 rounded-full bg-primary/50 mx-1" />
-                <span>桃園市石門國小資訊組</span>
-                <span aria-hidden className="inline-block w-1 h-1 rounded-full bg-accent/60 mx-1" />
-                <a
-                  href="https://cagoooo.github.io/Akai/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1.5 font-bold text-primary hover:underline underline-offset-4 decoration-2 decoration-primary/60 transition-all"
-                >
-                  阿凱老師
-                  <span className="text-accent text-base group-hover:scale-110 transition-transform" aria-hidden>♥</span>
-                  <span className="text-foreground/60 font-medium">設計</span>
-                </a>
-              </p>
-              <SupportBoba />
-              {/* 副標：價值主張 */}
-              <p className="mt-3 text-xs text-muted-foreground/70 tracking-wider">
-                親師溝通 · 同理回應 · 教學專業
-              </p>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

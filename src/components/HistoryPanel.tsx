@@ -49,11 +49,10 @@ export function HistoryPanel({
       <SheetTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
-          className="gap-2 transition-transform hover:scale-105"
+          className="btn-quiet"
         >
-          <History className="h-4 w-4" />
-          歷史紀錄
+          <History aria-hidden />
+          全部紀錄
           {items.length > 0 && (
             <span className="ml-1 rounded-full bg-primary text-primary-foreground text-xs font-bold px-2 py-0.5 min-w-[1.5rem] text-center">
               {items.length}
@@ -109,7 +108,7 @@ export function HistoryPanel({
                       transition={{ type: "spring", stiffness: 280, damping: 26 }}
                       className="border border-border rounded-lg p-3 space-y-2 bg-card hover:shadow-md transition-shadow overflow-hidden"
                     >
-                    <header className="flex items-center justify-between text-xs">
+                    <header className="flex items-center justify-between text-sm">
                       <span className="bg-secondary/60 px-2 py-1 rounded font-medium text-secondary-foreground">
                         {entry.scenarioLabel}
                       </span>
@@ -117,13 +116,13 @@ export function HistoryPanel({
                         {formatTime(entry.ts)}
                       </span>
                     </header>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
+                    <p className="text-base text-muted-foreground line-clamp-2">
                       <span className="font-semibold text-foreground">
                         家長：
                       </span>
                       {entry.parentMessage}
                     </p>
-                    <p className="text-sm line-clamp-3 leading-relaxed">
+                    <p className="text-base line-clamp-3 leading-relaxed">
                       <span className="font-semibold text-primary">
                         建議：
                       </span>
@@ -133,7 +132,7 @@ export function HistoryPanel({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 text-xs px-2"
+                        className="h-10 text-sm px-3"
                         onClick={() => onCopy(entry.reply)}
                       >
                         <Copy className="mr-1 h-3 w-3" />
@@ -142,7 +141,7 @@ export function HistoryPanel({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 text-xs px-2"
+                        className="h-10 text-sm px-3"
                         onClick={() => {
                           onApply(entry);
                           setOpen(false);
@@ -154,7 +153,7 @@ export function HistoryPanel({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 text-xs px-2 ml-auto text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="h-10 text-sm px-3 ml-auto text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => onRemove(entry.id)}
                         aria-label="刪除這筆"
                       >

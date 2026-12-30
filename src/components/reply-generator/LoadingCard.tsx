@@ -1,43 +1,26 @@
 "use client";
 
-import { motion } from "motion/react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2 } from "lucide-react";
+import { BreathingSun } from "@/components/scene/BreathingSun";
+import { useBreathing } from "@/hooks/use-breathing";
 
-export function LoadingCard() {
+/** 等 AI 寫回覆的時候：不放轉圈圈，讓老師跟著太陽呼吸一次，差不多就寫好了 */
+export function LoadingCard({ progress }: { progress: number }) {
+  const { phase } = useBreathing({ rounds: Infinity, autoStart: true });
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-    >
-      <Card className="mt-6 shadow-xl bg-card">
-        <CardHeader>
-          <CardTitle className="text-xl flex items-center text-foreground">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            正在產生建議回覆...
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 pt-4">
-          {[
-            "h-4 w-3/4",
-            "h-4 w-full",
-            "h-4 w-full",
-            "h-4 w-1/2",
-          ].map((cls, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 + i * 0.08, duration: 0.25 }}
-            >
-              <Skeleton className={`${cls} bg-muted/50`} />
-            </motion.div>
-          ))}
-        </CardContent>
-      </Card>
-    </motion.div>
+    <div className="waiting" role="status">
+      <BreathingSun phase={phase} className="sun-large" />
+      <div className="text-center">
+        <p className="font-letter text-2xl text-foreground">
+          {phase === "out" ? "輕輕吐氣" : "慢慢吸氣"}
+        </p>
+        <p className="mt-2 text-base text-muted-foreground">
+          小幫手正在寫，大約一兩次呼吸的時間
+        </p>
+      </div>
+      <div className="waiting-bar" aria-hidden>
+        <span style={{ width: `${progress}%` }} />
+      </div>
+    </div>
   );
 }

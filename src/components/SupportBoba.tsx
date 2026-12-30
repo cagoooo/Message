@@ -46,19 +46,19 @@ export function SupportBoba() {
 
   return (
     <>
-      <div className="mx-auto mt-6 max-w-md rounded-2xl border border-primary/20 bg-card/80 p-4 shadow-sm backdrop-blur-sm">
-        <p className="text-sm font-bold text-foreground">用得開心嗎？🧋</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          小幫手免費使用，也歡迎請阿凱老師喝杯珍奶，或告訴我還想要什麼功能。
+      <div>
+        <p className="text-base font-semibold text-foreground">用得開心嗎</p>
+        <p className="mt-0.5 text-base leading-relaxed text-muted-foreground">
+          小幫手免費使用，歡迎請阿凱老師喝杯珍奶，或告訴我還想要什麼功能
         </p>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-center">
+        <div className="mt-3 flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => {
               track("support_open", "footer");
               setOpen(true);
             }}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground shadow-md transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            className="footer-link"
           >
             <span aria-hidden>🧋</span>
             請我喝杯珍奶
@@ -68,9 +68,9 @@ export function SupportBoba() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => track("feedback_click", "footer")}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-primary/40 bg-card px-4 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="footer-link"
           >
-            <MessageSquareHeart className="h-4 w-4" aria-hidden />
+            <MessageSquareHeart className="h-5 w-5" aria-hidden />
             回饋與許願
           </a>
         </div>
@@ -87,18 +87,18 @@ export function SupportBoba() {
 
           {/* Radix 只認自己的 Description，不能用自訂 aria-describedby */}
           <DialogPrimitive.Description asChild>
-            <div className="space-y-3 text-sm leading-relaxed text-foreground/90">
+            <div className="space-y-3 text-base leading-relaxed text-foreground/90">
               <p>
                 謝謝老師使用「教師回覆小幫手」！希望它讓您和家長溝通時更輕鬆、更有溫度。
               </p>
-              <ul className="space-y-1.5 rounded-xl bg-secondary/50 p-3 text-[13px]">
+              <ul className="space-y-1.5 rounded-xl bg-secondary/50 p-3 text-base">
                 <li>✅ 小幫手免費使用，以後也一直免費</li>
                 <li>
                   ☁️ 贊助會用在 AI 呼叫費用、雲端與資料庫，以及開發更多教學小工具
                 </li>
                 <li>💛 純屬心意，沒有任何交換條件；不贊助也能用全部功能</li>
               </ul>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 付款方式為信用卡，金額由您自己選擇。
               </p>
             </div>
@@ -113,7 +113,7 @@ export function SupportBoba() {
                 track("support_click", "dialog");
                 setOpen(false);
               }}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-accent-foreground shadow-md transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 text-base font-bold text-accent-foreground shadow-md transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <Heart className="h-4 w-4" aria-hidden />
               前往請我喝珍奶
@@ -124,7 +124,7 @@ export function SupportBoba() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("feedback_click", "dialog")}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-primary/40 px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-primary/40 px-5 text-base font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <MessageSquareHeart className="h-4 w-4" aria-hidden />
               或是留下回饋、許個願

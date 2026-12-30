@@ -9,6 +9,14 @@ export default {
   ],
   theme: {
   	extend: {
+  		// 最小字級往上調：手機約 14～15px、電腦 15～16px 起跳
+  		fontSize: {
+  			xs: ['0.9rem', '1.35'],
+  			sm: ['0.95rem', '1.5'],
+  		},
+  		fontFamily: {
+  			letter: ['"LXGW WenKai TC"', 'var(--font-geist-sans)', '"Microsoft JhengHei"', '"PingFang TC"', 'serif'],
+  		},
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
@@ -48,6 +56,7 @@ export default {
           DEFAULT: 'hsl(var(--special-button-gold))',
           foreground: 'hsl(var(--special-button-gold-foreground))'
         },
+  			sun: 'hsl(var(--sun) / <alpha-value>)',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
