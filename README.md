@@ -4,11 +4,13 @@
 > **設計：桃園市石門國小資訊組 [阿凱老師](https://cagoooo.github.io/Akai/)**
 
 [![Deploy Status](https://github.com/cagoooo/Message/actions/workflows/deploy.yml/badge.svg)](https://github.com/cagoooo/Message/actions/workflows/deploy.yml)
-![Next.js](https://img.shields.io/badge/Next.js-15.2-black?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-15.5-black?logo=next.js)
 ![Firebase](https://img.shields.io/badge/Firebase-Functions-orange?logo=firebase)
-![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-blue?logo=google)
+![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash--Lite-blue?logo=google)
 
-> 📌 **目前版本：v1.2.0**（版本管理自 2026-09-06 起，依據 `package.json`）
+> 📌 **目前版本：v1.2.1**（版本管理自 2026-09-06 起，依據 `package.json`）
+>
+> v1.2.1（2026-12-30）：AI 寫失敗時的 LINE 錯誤通知不再帶出家長訊息，只留情境和錯誤原因；README 的技術說明與後端部署指令改成現況
 >
 > v1.2.0（2026-12-30）：信紙可以直接改字；複製與傳到 LINE 改為純文字；修正只附截圖時不能調整、不會存進紀錄，以及從紀錄拿回來會清掉學校和老師
 >
@@ -49,15 +51,15 @@
                ▼
 ┌────────────────────────────────────┐
 │  Firebase Cloud Functions v2       │
-│  (asia-east1, Node 20, callable)   │
-│  + Genkit + Gemini 2.5 Flash       │
+│  (asia-east1, Node 22, callable)   │
+│  + Gemini 2.5 Flash-Lite           │
 └──────────────┬─────────────────────┘
                │
        ┌───────┴────────┐
        ▼                ▼
 ┌───────────┐   ┌───────────────┐
 │ Firestore │   │ Secret Manager│
-│ (資料儲存)│   │ GEMINI_API_KEY│
+│ (次數統計)│   │ GEMINI_API_KEY│
 └───────────┘   └───────────────┘
 ```
 
@@ -111,11 +113,13 @@ firebase emulators:start --only functions
 
 ### Functions（手動）
 ```bash
-cd functions
-firebase deploy --only functions \
+npm --prefix functions ci
+firebase deploy --only functions:generateParentReply,functions:getStats \
   --project=teachers-ai-assistant-g4iph \
   --account=ipad@mail2.smes.tyc.edu.tw
 ```
+
+> ⚠️ 這個 Firebase 專案和 coolclass 共用，**一定要點名函式**，不要用不點名的 `--only functions` 或 `--force`，否則可能刪掉 coolclass 的函式
 
 > 完整部署指南請看 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
@@ -136,9 +140,9 @@ firebase deploy --only functions \
 
 | 層級 | 技術 |
 |---|---|
-| **前端** | Next.js 15.2 (App Router, static export) ・ React 18 ・ TypeScript ・ Tailwind ・ shadcn/ui |
-| **AI** | Google Genkit ・ Gemini 2.5 Flash |
-| **後端** | Firebase Cloud Functions v2 (Node 20, asia-east1) |
+| **前端** | Next.js 15.5 (App Router, static export) ・ React 18 ・ TypeScript ・ Tailwind ・ shadcn/ui |
+| **AI** | Google Gen AI SDK（`@google/genai`）・ 預設 `gemini-2.5-flash-lite`（可用 `GEMINI_MODEL` 覆寫） |
+| **後端** | Firebase Cloud Functions v2 (Node 22, asia-east1) |
 | **資料庫** | Firestore (Native mode, asia-east1) |
 | **密鑰管理** | GCP Secret Manager |
 | **部署** | GitHub Pages (前端) ・ Firebase (Functions) |
@@ -151,9 +155,11 @@ firebase deploy --only functions \
 - ✅ `GEMINI_API_KEY` 透過 Secret Manager 注入 Function，**不寫在程式碼或前端**
 - ✅ Firebase Web API Key 設定 HTTP referrer 限制（只允許 `cagoooo.github.io/Message/*` 與 localhost）
 - ✅ Cloud Function CORS 限制只接受 `cagoooo.github.io` 與 localhost 來源
-- ✅ Firestore 預設 deny-all rules（目前 app 不直接寫 Firestore）
+- ✅ Firestore 預設 deny-all rules（前端不直接讀寫；後端只存每日次數與使用統計，不存家長訊息）
 - ✅ Functions Artifact Registry 1 天清理政策，避免容器映像費用累積
-- 🔜 待加：Cloudflare Turnstile 防腳本攻擊（見 [IMPROVEMENTS.md P1-3](docs/IMPROVEMENTS.md)）
+- ✅ 要用 Google 帳號登入，每人每天 3 次（台北時間午夜重置）
+- ✅ Cloudflare Turnstile 人機驗證，防腳本攻擊
+- ✅ LINE 錯誤通知與 Google Chat 使用通知都不帶家長訊息
 
 ---
 

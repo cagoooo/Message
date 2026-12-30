@@ -561,7 +561,6 @@ export const generateParentReply = onCall<Input, Promise<Output>>(
         fireNotify({
           kind: "ai_error",
           scenario,
-          parentMessage,
           errorMessage: msg,
         });
 

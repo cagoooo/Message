@@ -32,9 +32,9 @@ export type NotifyEvent =
       hasAdvanced?: boolean;
     }
   | {
+      // 隱私：錯誤通知只給排查線索，不帶家長訊息
       kind: "ai_error";
       scenario: string;
-      parentMessage: string;
       errorMessage: string;
     }
   | {
@@ -120,7 +120,6 @@ const buildFlexMessage = (event: NotifyEvent) => {
     pushRow("回覆預覽", truncate(event.reply, 160), "#1f2937");
   } else if (event.kind === "ai_error") {
     pushRow("情境", event.scenario);
-    pushRow("家長訊息", truncate(event.parentMessage, 120));
     pushRow("錯誤訊息", truncate(event.errorMessage, 200), "#dc2626");
   } else {
     pushRow("錯誤訊息", truncate(event.errorMessage, 200), "#f59e0b");
