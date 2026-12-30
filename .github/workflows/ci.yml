@@ -49,6 +49,6 @@ jobs:
         working-directory: functions
         run: npm install --no-audit --no-fund --prefer-offline
 
-      - name: Functions TypeScript build
+      - name: Functions TypeScript build and tests
         working-directory: functions
-        run: npm run build
+        run: npm test

@@ -34,8 +34,8 @@
 
 老師三步驟取得家長訊息的同理心 AI 回覆稿：
 
-1. **選擇情境**（孩童受傷、嚴重衝突、家長正面回饋等 12 種）
-2. **貼上家長訊息**
+1. **貼上家長訊息**，或附一張對話截圖
+2. **選擇情境**（孩童受傷、嚴重衝突、家長正面回饋等 12 種），需要的話再調長度和語氣
 3. **點「幫我寫回覆」** → AI 用繁中寫好回覆 → 在信紙上直接改字 → 一鍵複製（純文字，貼到 LINE 不會有星號）
 
 ---
@@ -129,8 +129,8 @@ firebase deploy --only functions:generateParentReply,functions:getStats \
 
 | 文件 | 內容 |
 |---|---|
-| [docs/USAGE.md](docs/USAGE.md) | 完整使用說明、技術棧、常見問題 |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 三條部署路線比較與步驟 |
+| [docs/USAGE.md](docs/USAGE.md) | 使用說明、常見問題（早期版本寫的，技術細節以本 README 和程式碼為準） |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 三條部署路線比較與步驟（早期版本寫的，後端部署以上面的指令為準） |
 | [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md) | 後續優化改良建議（25 項，分 P0-P3 優先級） |
 | [docs/blueprint.md](docs/blueprint.md) | 原始 App 設計藍圖 |
 
