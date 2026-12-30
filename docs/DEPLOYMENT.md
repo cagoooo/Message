@@ -408,7 +408,7 @@ gh api -X POST repos/cagoooo/teachers-ai-assistant/pages \
 
 ### 7.2 加上 Rate Limit（防腳本攻擊）
 
-免費 Gemini quota 是每天 1,500 次。假設有人寫腳本一直打：
+免費層每天只有 20 次（`gemini-2.5-flash-lite`）或 500 次（`gemini-3.5-flash-lite`），很快就會被用完；付費方案則是打多少次就算多少錢（2026-12-30 查證，最新說明見 [README](../README.md#-預期費用)）。假設有人寫腳本一直打：
 
 - 平台層：Vercel 免費版 100GB/月 流量、Firebase Functions 免費 200 萬次調用
 - 應用層：建議加 **Cloudflare Turnstile**（免費人機驗證）

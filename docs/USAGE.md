@@ -139,7 +139,11 @@ npm install
 3. 點「Create API Key」→ 選一個 Google Cloud 專案（或建立新的）
 4. 複製產生的 `AIzaSy...` 39 字元字串
 
-> 💡 Gemini API **免費層**每分鐘 15 次、每天 1,500 次請求對校內使用通常綽綽有餘，不需綁信用卡。
+> 💡 用**個人 Gmail 帳號**登入，**不要用學校信箱**，用個人帳號申請才能使用免費額度，不需綁信用卡。
+>
+> **免費層**上限看模型（2026-12-30 查證）：`gemini-3.5-flash-lite` 每分鐘 15 次、每天 500 次；`gemini-2.5-flash-lite` 每分鐘 10 次、每天 20 次，都是整個專案共用。Google 會調整，請以 [AI Studio 額度頁](https://aistudio.google.com/rate-limit)為準。
+>
+> 免費層的內容會被 Google 用來改善產品，貼家長訊息前請先拿掉姓名等個資。
 
 ### 4.5 建立 `.env.local`
 
@@ -365,8 +369,8 @@ npm install
 **原因 2**：模型名稱被 Google 棄用
 → 開啟 [src/ai/genkit.ts](src/ai/genkit.ts)，把 `gemini-2.0-flash` 改成最新版（如 `gemini-2.5-flash`）。Google 約每 6 個月會棄用舊模型。
 
-**原因 3**：超過免費層 quota（每天 1,500 次 / 每分鐘 15 次）
-→ 等到隔天或申請新 key
+**原因 3**：超過免費層 quota（上限見 [4.4](#44-申請-gemini-api-key免費)）
+→ 額度是整個專案共用，在同一個專案換新 key 沒有用；每日次數在太平洋時間午夜重置（台灣時間下午 3 點或 4 點）
 
 ### 10.3 部署到 Vercel / Firebase 後 AI 不工作
 

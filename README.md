@@ -179,7 +179,7 @@ firebase deploy --only functions:generateParentReply,functions:getStats \
 >
 > - 目前的金鑰屬於付費方案，沒有每日免費次數，用多少算多少，再用「每人每天 3 次」控制用量
 > - 費用是用 [Google 官方價格](https://ai.google.dev/gemini-api/docs/pricing)和實際用量估算的，不是帳單金額
-> - 如果自己架一份並改用免費層，這個模型查到的上限是每天 20 次、每分鐘 10 次，整個專案共用；Google 會調整，請以 [AI Studio 額度頁](https://aistudio.google.com/rate-limit)為準
+> - 如果自己架一份並改用免費層，`gemini-2.5-flash-lite` 查到的上限是每天 20 次、每分鐘 10 次，`gemini-3.5-flash-lite` 是每天 500 次、每分鐘 15 次，都是整個專案共用；Google 會調整，請以 [AI Studio 額度頁](https://aistudio.google.com/rate-limit)為準
 > - 依 Google 說明，免費層的內容會用來改善產品，付費方案不會；家長訊息可能有個資，不建議改用免費層
 > - `gemini-2.5-flash-lite` 只開放給用過 Gemini 2.5 系列的專案，新專案請用 `GEMINI_MODEL` 改成 `gemini-3.5-flash-lite`
 
