@@ -170,10 +170,18 @@ firebase deploy --only functions:generateParentReply,functions:getStats \
 | GitHub Pages | 100GB 流量 | < 1GB | $0 |
 | Firebase Functions v2 | 200 萬次/月 | < 1 萬次 | $0 |
 | Firestore | 1GB 儲存 + 5 萬讀/天 | 個人用量 | $0 |
-| Gemini API | 1,500 次/天 | 教師日常 | $0 |
+| Gemini API（`gemini-2.5-flash-lite`） | 不走免費層，每百萬 token：輸入 US$0.10、輸出 US$0.40 | 近 30 天 73 次 | 估計不到 US$0.1 |
 | Cloud Storage (容器) | 5GB + 1 天清理政策 | 幾 MB | $0 |
 
-**Blaze 預算 alert 設 $1 USD**，幾乎不可能觸發。
+**預算警示**：這個 Firebase 專案每月設 NT$50，用到 50%、90%、100% 會通知；Gemini 費用算在金鑰所屬的另一個專案，那邊另設預算警示
+
+> Gemini 額度說明（2026-12-30 查證）
+>
+> - 目前的金鑰屬於付費方案，沒有每日免費次數，用多少算多少，再用「每人每天 3 次」控制用量
+> - 費用是用 [Google 官方價格](https://ai.google.dev/gemini-api/docs/pricing)和實際用量估算的，不是帳單金額
+> - 如果自己架一份並改用免費層，這個模型查到的上限是每天 20 次、每分鐘 10 次，整個專案共用；Google 會調整，請以 [AI Studio 額度頁](https://aistudio.google.com/rate-limit)為準
+> - 依 Google 說明，免費層的內容會用來改善產品，付費方案不會；家長訊息可能有個資，不建議改用免費層
+> - `gemini-2.5-flash-lite` 只開放給用過 Gemini 2.5 系列的專案，新專案請用 `GEMINI_MODEL` 改成 `gemini-3.5-flash-lite`
 
 ---
 
