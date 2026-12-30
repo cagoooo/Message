@@ -8,7 +8,9 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Functions-orange?logo=firebase)
 ![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-blue?logo=google)
 
-> 📌 **目前版本：v1.1.1**（版本管理自 2026-09-06 起，依據 `package.json`）
+> 📌 **目前版本：v1.2.0**（版本管理自 2026-09-06 起，依據 `package.json`）
+>
+> v1.2.0（2026-12-30）：信紙可以直接改字；複製與傳到 LINE 改為純文字；修正只附截圖時不能調整、不會存進紀錄，以及從紀錄拿回來會清掉學校和老師
 >
 > v1.1.1（2026-12-30）：修正 Safari 第一次打開就跳出「有新版本可用」
 >
@@ -32,7 +34,7 @@
 
 1. **選擇情境**（孩童受傷、嚴重衝突、家長正面回饋等 12 種）
 2. **貼上家長訊息**
-3. **點「幫我寫回覆」** → AI 用繁中產生 Markdown 格式回覆 → 一鍵複製
+3. **點「幫我寫回覆」** → AI 用繁中寫好回覆 → 在信紙上直接改字 → 一鍵複製（純文字，貼到 LINE 不會有星號）
 
 ---
 

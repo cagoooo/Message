@@ -120,7 +120,7 @@ export function HistoryPanel({
                       <span className="font-semibold text-foreground">
                         家長：
                       </span>
-                      {entry.parentMessage}
+                      {entry.parentMessage || "只附了對話截圖"}
                     </p>
                     <p className="text-base line-clamp-3 leading-relaxed">
                       <span className="font-semibold text-primary">

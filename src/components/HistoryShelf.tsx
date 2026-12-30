@@ -44,12 +44,7 @@ function formatTime(ts: number): string {
 }
 
 function previewOf(reply: string, parentMessage: string): string {
-  const src = (reply || parentMessage || "").trim();
-  // 去掉 Markdown 記號，卡片上只看得到文字
-  return src
-    .replace(/[#*_>`]/g, "")
-    .replace(/\s+/g, " ")
-    .slice(0, 90);
+  return (reply || parentMessage).trim().replace(/\s+/g, " ").slice(0, 90);
 }
 
 export function HistoryShelf({ items, onApply, action }: HistoryShelfProps) {

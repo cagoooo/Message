@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useGoogleAuth } from "@/hooks/use-google-auth";
 import { AuthChip, GoogleSignInButton } from "@/components/auth/GoogleLogin";
 import { detectPII, maskPII, type PIIWarning } from "@/lib/pii-detector";
+import { toPlainText } from "@/lib/plain-text";
 import { HistoryPanel } from "@/components/HistoryPanel";
 import { HistoryShelf } from "@/components/HistoryShelf";
 import { BrandMark } from "@/components/scene/BrandMark";
@@ -112,7 +113,11 @@ function wrapWithInstructions(
 export function ReplyGeneratorForm() {
   const [state, setState] = useState<ActionResult>({});
   const [isPending, startTransition] = useTransition();
-  const [generatedReply, setGeneratedReply] = useState<string | undefined>();
+  /** 信紙上的文字；undefined = 還沒有回覆，空字串 = 老師自己刪光了 */
+  const [reply, setReply] = useState<string | undefined>();
+  /** 這張信紙一開始的樣子（可以還原），以及它在歷史紀錄裡是哪一筆 */
+  const [letter, setLetter] = useState<{ id: string; original: string } | null>(null);
+  const hasReply = reply !== undefined;
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   /** 今日剩餘次數：呼叫過一次後由後端告知；還沒呼叫前是 null */
   const [remainingToday, setRemainingToday] = useState<number | null>(null);
@@ -176,11 +181,12 @@ export function ReplyGeneratorForm() {
     }, 100);
   }, []);
   const copyToClipboard = useCopyToClipboard();
-  const progress = useFakeProgress(isPending, !!generatedReply);
+  const progress = useFakeProgress(isPending, hasReply);
   const {
     items: historyItems,
     hydrated: historyHydrated,
     add: addHistory,
+    updateReply: updateHistoryReply,
     remove: removeHistory,
     clear: clearHistory,
     max: historyMax,
@@ -223,16 +229,17 @@ export function ReplyGeneratorForm() {
   // 結果處理：成功 → 加入歷史 + scroll；錯誤 → toast；fieldErrors → form.setError
   useEffect(() => {
     if (state?.reply) {
-      setGeneratedReply(state.reply);
+      // AI 會用 Markdown 排版，先轉成純文字：信紙上看到的，就是貼到 LINE 的樣子
+      const text = toPlainText(state.reply);
       const formData = form.getValues();
-      if (formData.scenario && formData.parentMessage) {
-        addHistory({
-          scenario: formData.scenario,
-          scenarioLabel: getScenarioLabel(formData.scenario),
-          parentMessage: formData.parentMessage,
-          reply: state.reply,
-        });
-      }
+      const id = addHistory({
+        scenario: formData.scenario,
+        scenarioLabel: getScenarioLabel(formData.scenario),
+        parentMessage: formData.parentMessage, // 只附截圖時是空字串
+        reply: text,
+      });
+      setReply(text);
+      setLetter({ id, original: text });
       toast({
         title: "回覆寫好了",
         description: "已經存進最近寫過的回覆，傳出去之前記得再看一遍",
@@ -267,17 +274,34 @@ export function ReplyGeneratorForm() {
   }, [state, toast, form, addHistory, revealLetter]);
 
   const handleCopyReply = useCallback(() => {
-    if (generatedReply) void copyToClipboard(generatedReply);
-  }, [generatedReply, copyToClipboard]);
+    if (reply) void copyToClipboard(reply);
+  }, [reply, copyToClipboard]);
+
+  // 老師在信紙上改字：同一筆紀錄跟著更新，全部刪光時保留上一個版本
+  const handleEditReply = useCallback(
+    (text: string) => {
+      setReply(text);
+      if (letter && text.trim()) updateHistoryReply(letter.id, text);
+    },
+    [letter, updateHistoryReply],
+  );
+
+  // 換一則訊息，學校、老師、年級留著（清空和從紀錄拿回來都用這個）
+  const loadMessage = useCallback(
+    (scenario: string, parentMessage: string) => {
+      const { schoolName = "", teacherName = "", studentGrade = "" } = form.getValues();
+      form.reset({ scenario, parentMessage, schoolName, teacherName, studentGrade, notes: "" });
+      setUploadedImage(null);
+      setState({});
+    },
+    [form],
+  );
 
   const handleApplyHistory = useCallback(
     (entry: HistoryEntry) => {
-      form.reset({
-        scenario: entry.scenario,
-        parentMessage: entry.parentMessage,
-      });
-      setGeneratedReply(entry.reply);
-      setState({});
+      loadMessage(entry.scenario, entry.parentMessage);
+      setReply(entry.reply);
+      setLetter({ id: entry.id, original: entry.reply });
       toast({
         title: "拿回來了",
         description: `已放回「${entry.scenarioLabel}」這則訊息和回覆`,
@@ -285,13 +309,13 @@ export function ReplyGeneratorForm() {
       });
       revealLetter();
     },
-    [form, toast, revealLetter],
+    [loadMessage, toast, revealLetter],
   );
 
   // refine 模式：把目前 reply + 修改方向送回 callable，產出修訂版回覆
   const handleRefine = useCallback(
     (instruction: RefineInstruction) => {
-      if (!generatedReply) return;
+      if (!reply?.trim()) return;
       if (!authUser) {
         remindLogin();
         return;
@@ -305,15 +329,19 @@ export function ReplyGeneratorForm() {
         return;
       }
       const formData = form.getValues();
-      if (!formData.scenario || !formData.parentMessage) return;
       setState({});
       startTransition(async () => {
         const result = await generateReply({
           scenario: formData.scenario,
-          parentMessage: wrapWithInstructions(formData.parentMessage, length, tone),
+          parentMessage: wrapWithInstructions(
+            formData.parentMessage.trim() ||
+              "（老師只附了對話截圖，沒有另外打字，請以先前的回覆內容為準）",
+            length,
+            tone,
+          ),
           turnstileToken,
           refineInstruction: instruction,
-          previousReply: generatedReply,
+          previousReply: reply, // 老師改過的字也會一起帶進去
           schoolName: formData.schoolName || undefined,
           teacherName: formData.teacherName || undefined,
           studentGrade: formData.studentGrade || undefined,
@@ -326,29 +354,20 @@ export function ReplyGeneratorForm() {
         setTurnstileToken("");
       });
     },
-    [generatedReply, authUser, remindLogin, turnstileToken, form, toast, length, tone],
+    [reply, authUser, remindLogin, turnstileToken, form, toast, length, tone],
   );
 
   const handleResetForm = useCallback(() => {
-    // 重設只清空情境 / 訊息 / 截圖，保留進階情境（學校/老師/年級）方便下次連續使用
-    form.reset({
-      scenario: "",
-      parentMessage: "",
-      schoolName: form.getValues("schoolName") ?? "",
-      teacherName: form.getValues("teacherName") ?? "",
-      studentGrade: form.getValues("studentGrade") ?? "",
-      notes: "",
-    });
-    setGeneratedReply(undefined);
-    setState({});
+    loadMessage("", "");
+    setReply(undefined);
+    setLetter(null);
     setTurnstileToken("");
-    setUploadedImage(null);
     turnstileRef.current?.reset();
     toast({
       title: "已清空",
       description: "學校、老師和年級有留著，可以寫下一則了",
     });
-  }, [form, toast]);
+  }, [loadMessage, toast]);
 
   const handleSaveDefaults = useCallback(() => {
     const v = form.getValues();
@@ -380,7 +399,8 @@ export function ReplyGeneratorForm() {
 
   const actuallySubmit = useCallback(
     (data: FormSchemaType) => {
-      setGeneratedReply(undefined);
+      setReply(undefined);
+      setLetter(null);
       setState({});
       revealLetter();
       startTransition(async () => {
@@ -646,7 +666,7 @@ export function ReplyGeneratorForm() {
           {/* === 信紙：小紙條 → 等待 → 寫好的回覆 === */}
           <section ref={letterRef} className="letter" aria-labelledby="letter-title">
             <h2 id="letter-title" className="section-title">
-              {generatedReply ? "寫好的回覆" : "回覆信紙"}
+              {hasReply ? "寫好的回覆" : "回覆信紙"}
             </h2>
 
             {state?.error && !state.fieldErrors && !isPending && (
@@ -660,9 +680,11 @@ export function ReplyGeneratorForm() {
             )}
             {quotaUsedUp && !isPending && <GeminiSkillBanner limit={DAILY_LIMIT} />}
 
-            {generatedReply ? (
+            {hasReply ? (
               <GeneratedReplyCard
-                reply={generatedReply}
+                reply={reply}
+                original={letter?.original ?? reply}
+                onChange={handleEditReply}
                 onCopy={handleCopyReply}
                 onRefine={handleRefine}
                 isRefining={isPending}

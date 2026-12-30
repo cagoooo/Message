@@ -1,11 +1,19 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { Briefcase, Copy, Heart, Plus, Scissors, Share2, type LucideIcon } from "lucide-react";
+import {
+  Briefcase,
+  Copy,
+  Heart,
+  Plus,
+  Scissors,
+  Share2,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GoogleSignInButton } from "@/components/auth/GoogleLogin";
-import ReactMarkdown from "react-markdown";
 
 export type RefineInstruction =
   | "再溫和一點"
@@ -21,7 +29,11 @@ const REFINE_OPTIONS: Array<{ key: RefineInstruction; icon: LucideIcon }> = [
 ];
 
 interface GeneratedReplyCardProps {
+  /** 信紙上目前的文字（純文字，老師可以直接改） */
   reply: string;
+  /** 這張信紙一開始的內容，改過之後可以還原 */
+  original: string;
+  onChange: (text: string) => void;
   onCopy: () => void;
   onRefine?: (instruction: RefineInstruction) => void;
   /** refine 進行中時 disable 所有 refine 按鈕 */
@@ -55,9 +67,11 @@ async function shareToLine(text: string) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
-/** 寫好的回覆：複製放在最上面，回覆再長也不用捲下去找按鈕 */
+/** 寫好的回覆：複製放在最上面；信紙本身就是輸入框，點進去直接改字 */
 export function GeneratedReplyCard({
   reply,
+  original,
+  onChange,
   onCopy,
   onRefine,
   isRefining = false,
@@ -66,10 +80,18 @@ export function GeneratedReplyCard({
   onLogin,
   signingIn = false,
 }: GeneratedReplyCardProps) {
+  const blank = !reply.trim();
+  const edited = reply !== original;
+
   return (
     <div className="flex flex-1 flex-col gap-5">
       <div className="flex flex-wrap gap-2.5">
-        <Button type="button" onClick={onCopy} disabled={isRefining} className="btn-main flex-1">
+        <Button
+          type="button"
+          onClick={onCopy}
+          disabled={isRefining || blank}
+          className="btn-main flex-1"
+        >
           <Copy aria-hidden />
           複製回覆
         </Button>
@@ -79,7 +101,7 @@ export function GeneratedReplyCard({
           onClick={() => {
             void shareToLine(reply);
           }}
-          disabled={isRefining}
+          disabled={isRefining || blank}
           aria-label="分享到 LINE"
           className="btn-quiet"
         >
@@ -88,21 +110,37 @@ export function GeneratedReplyCard({
         </Button>
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={reply}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className={cn(
-            "letter-lines font-letter flex-1",
-            isRefining && "opacity-50 pointer-events-none",
-          )}
-        >
-          <ReactMarkdown>{reply}</ReactMarkdown>
-        </motion.div>
-      </AnimatePresence>
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p id="letter-hint" className="text-base text-muted-foreground">
+          {edited ? "改好的內容存在這台裝置了" : "點信紙就能直接改字"}
+        </p>
+        {edited && !isRefining && (
+          <button type="button" onClick={() => onChange(original)} className="auth-out text-base">
+            <Undo2 className="h-4 w-4" aria-hidden />
+            還原
+          </button>
+        )}
+      </div>
+
+      {/* 換一封回覆才淡入；data-text 用來撐開高度，做法見 globals.css 的 .letter-edit */}
+      <motion.div
+        key={original}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className={cn("letter-lines letter-edit font-letter", isRefining && "opacity-50")}
+        data-text={reply}
+      >
+        <textarea
+          value={reply}
+          onChange={(e) => onChange(e.target.value)}
+          readOnly={isRefining}
+          rows={1}
+          spellCheck={false}
+          aria-label="回覆內容，可以直接修改"
+          aria-describedby="letter-hint"
+        />
+      </motion.div>
 
       {onRefine && (
         <div className="space-y-3">
@@ -115,7 +153,7 @@ export function GeneratedReplyCard({
                 key={key}
                 type="button"
                 variant="outline"
-                disabled={isRefining || refineDisabled}
+                disabled={isRefining || refineDisabled || blank}
                 onClick={() => onRefine(key)}
                 className="btn-quiet"
               >

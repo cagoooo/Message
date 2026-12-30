@@ -223,6 +223,11 @@ html[data-sky="night"] {
   transition: background .2s;
 }
 button.auth-chip:hover { background: #fff; }
+/* 小手機：登入後多了剩餘次數，收緊一點才不會把登出鈕擠出畫面 */
+@media (max-width: 639px) {
+  .topbar { gap: .5rem; }
+  .auth-chip { gap: .4rem; padding-inline: .5rem; }
+}
 .auth-out {
   display: inline-flex;
   align-items: center;
@@ -413,7 +418,8 @@ textarea.message-box {
   font-size: 1.2rem;
   font-weight: 700;
 }
-.btn-sun:hover { background: hsl(var(--sun)); filter: brightness(1.05); }
+/* 加 button 是為了蓋過按鈕元件內建的 hover:bg-primary（Tailwind 會把它排在這份檔案後面） */
+button.btn-sun:hover { background: hsl(var(--sun)); filter: brightness(1.05); }
 .btn-main { background: hsl(var(--primary)); color: #fff; font-size: 1.1rem; }
 .btn-quiet { border-color: hsl(var(--border)); background: #fff; color: hsl(var(--foreground)); padding-inline: 1.1rem; }
 .btn-quiet svg { color: hsl(var(--primary)); }
@@ -446,17 +452,28 @@ textarea.message-box {
 @supports (width: round(1px, 1px)) {
   .letter-lines { --line: round(2.3rem, 1px); }
 }
-.letter-lines :is(h1, h2, h3, h4, h5, h6) { font-size: 1.3rem; font-weight: 700; }
-.letter-lines strong { font-weight: 700; }
-.letter-lines a { color: hsl(var(--primary)); text-decoration: underline; }
 .letter-lines ul { list-style: disc; padding-left: 1.6rem; }
-.letter-lines ol { list-style: decimal; padding-left: 1.8rem; }
 .letter-lines li::marker { color: hsl(var(--primary)); }
-.letter-lines hr { height: var(--line); border: 0; }
-.letter-lines blockquote { padding-left: 1rem; color: hsl(var(--muted-foreground)); }
 .letter-gap { margin-top: var(--line); }
-/* AI 寫的段落之間空一行 */
-.letter-lines > :is(p, ul, ol, blockquote, h1, h2, h3, h4) + :is(p, h1, h2, h3, h4):not(.letter-gap):not(:nth-child(2):has(~ .letter-gap)) { margin-top: var(--line); }
+
+/* 可以改字的信紙：隱形的 ::after 裝著同樣的文字，把格子撐到剛好的高度，
+   輸入框疊在同一格跟著長高，打字時不會跳動，也不會在信紙裡再出現捲軸 */
+.letter-edit { display: grid; border-radius: 2px; transition: box-shadow .2s; }
+.letter-edit::after { content: attr(data-text) " "; visibility: hidden; }
+.letter-edit::after, .letter-edit > textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.letter-edit > textarea { overflow: hidden; resize: none; background: transparent; color: inherit; outline: none; cursor: text; }
+.letter-edit:focus-within { box-shadow: 0 0 0 .5rem #fff, 0 0 0 calc(.5rem + 2px) hsl(var(--primary) / .55); }
 
 .waiting {
   display: grid;

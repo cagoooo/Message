@@ -113,7 +113,7 @@ export function AuthChip({
       <span className="hidden min-w-0 max-w-[10rem] truncate sm:inline">{name}</span>
       {remaining !== null && (
         <span className="whitespace-nowrap font-normal text-muted-foreground">
-          今天還有 {remaining} 次
+          <span className="hidden sm:inline">今天</span>還有 {remaining} 次
         </span>
       )}
       <button type="button" onClick={onSignOut} className="auth-out" aria-label="登出">
