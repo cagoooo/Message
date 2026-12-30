@@ -8,7 +8,9 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Functions-orange?logo=firebase)
 ![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-blue?logo=google)
 
-> 📌 **目前版本：v1.1.0**（版本管理自 2026-09-06 起，依據 `package.json`）
+> 📌 **目前版本：v1.1.1**（版本管理自 2026-09-06 起，依據 `package.json`）
+>
+> v1.1.1（2026-12-30）：修正 Safari 第一次打開就跳出「有新版本可用」
 >
 > v1.1.0（2026-12-30）：全站版面重新設計：電腦版三欄滿版、字級放大、湖光山色主題、可跟著太陽呼吸 30 秒、手機與平板排版重做
 >

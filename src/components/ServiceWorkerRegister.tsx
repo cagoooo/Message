@@ -46,6 +46,10 @@ export function ServiceWorkerRegister() {
 
     let cancelled = false;
 
+    // 一打開就有舊版在控制，之後裝好的才算「換新版」。
+    // 不能等安裝完才看 controller：Safari 第一次安裝時會先接手才通知，新訪客會誤看到更新通知
+    const hadController = !!navigator.serviceWorker.controller;
+
     // 註冊 SW
     navigator.serviceWorker
       .register(SW_URL, { scope: SW_SCOPE })
@@ -55,12 +59,7 @@ export function ServiceWorkerRegister() {
           const newWorker = reg.installing;
           if (!newWorker) return;
           newWorker.addEventListener("statechange", () => {
-            // 新 SW 已安裝且舊 SW 仍在控制 → 提示有更新
-            if (
-              newWorker.state === "installed" &&
-              navigator.serviceWorker.controller &&
-              !promptedRef.current
-            ) {
+            if (newWorker.state === "installed" && hadController && !promptedRef.current) {
               promptedRef.current = true;
               showUpdateToast();
             }
