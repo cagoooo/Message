@@ -1,0 +1,17 @@
+# 教師回覆小幫手 Pro版
+
+> 桃園市龍潭區石門國民小學阿凱老師打造的免費親師溝通 AI 回覆草稿工具，陪幼兒園到高中導師、科任與行政同仁把難回的家長訊息改成自己的話。
+
+## 核心入口
+- 官方工具：https://cagoooo.github.io/Message/
+- 教學長文：https://cagoooo.github.io/Akai/blog/teacher-reply-89-pro-parent-message/
+- 阿凱專區 #89 工具頁：https://cagoooo.github.io/Akai/tool/89/
+- Gemini 技能包版（#149）：https://cagoooo.github.io/message-skill/
+- 親師溝通檢查表：https://cagoooo.github.io/Akai/term-end/#family
+
+## 主要特色
+- 12 種親師溝通情境（孩童受傷、嚴重衝突、不理性訊息、學業問題、行為問題、正面回饋、要求會面、缺交作業、活動詢問、健康問題、一般詢問、其他）
+- 支援貼文字、口述情境或上傳對話截圖，可調長度（簡短／標準／詳細）與 5 段語氣
+- 信紙直接改字、可還原，一鍵複製或傳到 LINE 輸出乾淨純文字（不夾帶星號）
+- 先給老師的小紙條與太陽呼吸 30 秒冷靜設計；歷史紀錄僅保留於本機瀏覽器
+- 使用前請先拿掉學生姓名、電話與敏感個資，傳送前一律由老師本人把關
