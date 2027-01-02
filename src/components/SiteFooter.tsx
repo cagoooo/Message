@@ -1,7 +1,7 @@
 import { Laptop, PenLine, ShieldCheck } from "lucide-react";
 import { BrandMark } from "@/components/scene/BrandMark";
 import { SupportBoba } from "@/components/SupportBoba";
-import { GEMINI_SKILL_URL } from "@/components/reply-generator/GeminiSkillBanner";
+import { GEMINI_SKILL_GUIDE_URL, GEMINI_SKILL_SHARE_URL } from "@/lib/gemini-skill";
 
 const POINTS = [
   {
@@ -22,7 +22,8 @@ const POINTS = [
 ];
 
 const LINKS = [
-  { href: GEMINI_SKILL_URL, label: "裝到自己的 Gemini" },
+  { href: GEMINI_SKILL_SHARE_URL, label: "🚀 一鍵加入 Gemini 技能" },
+  { href: GEMINI_SKILL_GUIDE_URL, label: "技能說明與免安裝版" },
   { href: "https://cagoooo.github.io/Akai/", label: "更多教學小工具" },
 ];
 

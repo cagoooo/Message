@@ -6,7 +6,8 @@
 - 官方工具：https://cagoooo.github.io/Message/
 - 教學長文：https://cagoooo.github.io/Akai/blog/teacher-reply-89-pro-parent-message/
 - 阿凱專區 #89 工具頁：https://cagoooo.github.io/Akai/tool/89/
-- Gemini 技能包版（#149）：https://cagoooo.github.io/message-skill/
+- 一鍵加入 Gemini 技能（免下載免上傳）：https://gemini.google.com/customize/skills/d/1Oervgz90YsvHy4nuzpU2fdTIiMcVkmxD?usp=sharing
+- Gemini 技能說明與免額度指令組裝頁（#149）：https://cagoooo.github.io/message-skill/
 - 親師溝通檢查表：https://cagoooo.github.io/Akai/term-end/#family
 
 ## 主要特色

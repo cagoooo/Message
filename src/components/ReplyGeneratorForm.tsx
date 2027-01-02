@@ -31,10 +31,13 @@ import { ScenarioPicker } from "@/components/reply-generator/ScenarioPicker";
 import { TeacherNote } from "@/components/reply-generator/TeacherNote";
 import { ToneAndLength, type ReplyLength } from "@/components/reply-generator/ToneAndLength";
 import { getScenarioLabel } from "@/components/reply-generator/constants";
+import { GeminiSkillBanner } from "@/components/reply-generator/GeminiSkillBanner";
 import {
-  GEMINI_SKILL_URL,
-  GeminiSkillBanner,
-} from "@/components/reply-generator/GeminiSkillBanner";
+  GEMINI_SKILL_SHARE_URL,
+  GEMINI_SKILL_TOAST_DESCRIPTION,
+  GEMINI_SKILL_TOAST_TITLE,
+  safeSkillUrl,
+} from "@/lib/gemini-skill";
 import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
@@ -181,6 +184,31 @@ export function ReplyGeneratorForm() {
     }, 100);
   }, []);
   const copyToClipboard = useCopyToClipboard();
+  const [skillLinkCopied, setSkillLinkCopied] = useState(false);
+  const skillCopyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const skillShareUrl = safeSkillUrl(GEMINI_SKILL_SHARE_URL);
+
+  useEffect(() => {
+    return () => {
+      if (skillCopyTimerRef.current) clearTimeout(skillCopyTimerRef.current);
+    };
+  }, []);
+
+  const handleOpenSkillShare = useCallback(() => {
+    toast({
+      title: GEMINI_SKILL_TOAST_TITLE,
+      description: GEMINI_SKILL_TOAST_DESCRIPTION,
+    });
+  }, [toast]);
+
+  const handleCopySkillLink = useCallback(async () => {
+    const ok = await copyToClipboard(skillShareUrl, "Gemini 技能分享連結");
+    if (ok) {
+      setSkillLinkCopied(true);
+      if (skillCopyTimerRef.current) clearTimeout(skillCopyTimerRef.current);
+      skillCopyTimerRef.current = setTimeout(() => setSkillLinkCopied(false), 2500);
+    }
+  }, [copyToClipboard, skillShareUrl]);
   const progress = useFakeProgress(isPending, hasReply);
   const {
     items: historyItems,
@@ -645,19 +673,31 @@ export function ReplyGeneratorForm() {
                     />
                   )}
 
-                  <p className="text-base leading-relaxed text-muted-foreground">
-                    {needsLogin
-                      ? "登入後就能寫回覆，任何 Google 帳號都可以，不會讀取你的信件或檔案"
-                      : `每人每天可以寫 ${DAILY_LIMIT} 次，調整回覆也算 1 次，半夜 12 點重新計算`}
-                    <a
-                      href={GEMINI_SKILL_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 block w-fit font-semibold text-primary underline decoration-1 underline-offset-4"
-                    >
-                      想寫更多，裝到自己的 Gemini
-                    </a>
-                  </p>
+                  <div className="text-base leading-relaxed text-muted-foreground">
+                    <p>
+                      {needsLogin
+                        ? "登入後就能寫回覆，任何 Google 帳號都可以，不會讀取你的信件或檔案"
+                        : `每人每天可以寫 ${DAILY_LIMIT} 次，調整回覆也算 1 次，半夜 12 點重新計算`}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <a
+                        href={skillShareUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={handleOpenSkillShare}
+                        className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-primary underline decoration-1 underline-offset-4"
+                      >
+                        🚀 一鍵加入 Gemini 技能（免下載）
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopySkillLink()}
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-primary/25 bg-card px-2.5 py-0.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary/70"
+                      >
+                        {skillLinkCopied ? "✅ 已複製連結" : "📋 複製分享連結"}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </form>

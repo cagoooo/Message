@@ -1,4 +1,5 @@
 import { ReplyGeneratorForm } from "@/components/ReplyGeneratorForm";
+import { GEMINI_SKILL_GUIDE_URL, GEMINI_SKILL_SHARE_URL } from "@/lib/gemini-skill";
 
 const PAGE_FAQS = [
   {
@@ -15,7 +16,7 @@ const PAGE_FAQS = [
   },
   {
     q: "免費嗎？想在自己的 Gemini 帳號不限次數練習怎麼辦？",
-    a: "登入後可使用站內每日免費次數；如果想在自己的 Gemini 帳號長期客製化使用，可點頁尾「裝到自己的 Gemini」下載 #149 教師回覆小幫手技能包。",
+    a: "登入後可使用站內每日免費次數；如果想在自己的 Gemini 帳號長期不限次數使用，可直接點頁面或頁尾的「🚀 一鍵加入 Gemini 技能」官方分享連結加入，免下載也免上傳，10 秒即可開始用。",
   },
   {
     q: "貼上家長訊息或截圖時，個資要注意什麼？",
@@ -74,12 +75,20 @@ export default function Home() {
               #89 工具介紹頁
             </a>
             <a
-              href="https://cagoooo.github.io/message-skill/"
+              href={GEMINI_SKILL_SHARE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="underline underline-offset-4"
             >
-              Gemini 教師回覆技能包（#149）
+              🚀 一鍵加入 Gemini 技能
+            </a>
+            <a
+              href={GEMINI_SKILL_GUIDE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4"
+            >
+              Gemini 技能說明與免安裝版（#149）
             </a>
             <a
               href="https://cagoooo.github.io/Akai/term-end/#family"

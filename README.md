@@ -8,7 +8,9 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Functions-orange?logo=firebase)
 ![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash--Lite-blue?logo=google)
 
-> 📌 **目前版本：v1.2.1**（版本管理自 2026-09-06 起，依據 `package.json`）
+> 📌 **目前版本：v1.3.0**（版本管理自 2026-09-06 起，依據 `package.json`）
+>
+> v1.3.0（2027-01-02）：Gemini 技能入口全面升級為官方一鍵分享超連結（免下載、免上傳、10 秒直接加入），新增複製分享連結鈕、點擊三步引導與回歸鎖定測試
 >
 > v1.2.1（2026-12-30）：AI 寫失敗時的 LINE 錯誤通知不再帶出家長訊息，只留情境和錯誤原因；README 的技術說明與後端部署指令改成現況
 >
